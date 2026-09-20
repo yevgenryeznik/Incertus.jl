@@ -1,47 +1,39 @@
-"""A type of rectricted randomzation, representing _**E**_hrenfest _**U**_rn _**D**_esign (_**BUD**_).
+"""
+    EUD(mti)
 
-`EUD(mti)` command initializes _Ehrenfest's urn design_ with a parameter equal to ``mti``, 
-targeting `1:1` allocation.
+Ehrenfest Urn Design (**EUD**), Chen (2000).
 
-An output of the command is an isntance of EUD.
+`EUD(mti)` initializes the Ehrenfest urn design with maximum tolerated imbalance
+`mti > 0`, targeting `1:1` allocation. The allocation probability decreases linearly in the
+current imbalance and hits 0 or 1 exactly at the boundary `±mti`.
+
+# Examples
+```jldoctest
+julia> EUD(3)
+EUD(3): restricted randomization procedure, targeting 1:1 allocation in 2-arm trial.
+```
 """
 struct EUD <: RestrictedRandomization
-    target::Vector{Int64}
-    parameter::Int64 # MTI parameter
-
-    function EUD(target::Vector{Int64}, parameter::Int64) 
-        # getting number of treatments
-        ntrt = length(target)
-    
-        @assert ntrt == 2 "The procedure isn't implemented for multi-arm trials!";
-        @assert allequal(target) "The procedure isn't implemented for unequal allocation!";
-        @assert eltype(target) == Int64 "The procedure isn't implemented for non-integer target allocation!";
-        @assert parameter > 0 "The procedure's parameter, `mti`, must be positive!";    
-        
-        return new(simplify(target), parameter)
-    end
-    
+    target::Vector{Int}
+    parameter::Int
 end
-EUD(parameter::Int64) = EUD([1, 1], parameter)
 
-"""Function calculates allocation probabilities for EUD, given treatment numbers.
-# Call
-- `allocation_prb(rnd, N)`
+function EUD(target::AbstractVector{<:Real}, parameter::Integer)
+    _check_target(target, "EUD"; two_arm = true, equal = true, integer = true)
+    _check_positive(parameter, "mti", "EUD")
+    w = simplify(target)
+    return EUD(w, Int(parameter))
+end
+EUD(parameter::Integer) = EUD([1, 1], parameter)
 
-# Arguments
-- `rnd::EUD`: an object, representing Ehrenfest Urn Design.
-- `N::Vector{Int64}`: a vector of current treatment numbers.
 """
-function allocation_prb(rnd::EUD, N::Vector{Int64})
-    # parameter of the randomization procedure (EUD)
+    allocation_prb(rnd::EUD, N)
+
+Allocation probabilities for EUD, given the vector `N` of current treatment numbers.
+"""
+function allocation_prb(rnd::EUD, N::AbstractVector{<:Integer})
     mti = rnd.parameter
-
-    # current imbalance
     d = N[1] - N[2]
-
-    # probabilities of treatments' assignments
-    P = 0.5*(1 - d/mti)
-    prb = [P, 1-P]
-
-    return prb 
+    P = 0.5 * (1 - d / mti)
+    return [P, 1 - P]
 end

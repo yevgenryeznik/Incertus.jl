@@ -1,49 +1,46 @@
-"""A type of rectricted randomization, representing _**A**_djustable _**B**_iased _**C**_oin _**D**_esign (_**ABCD**_).
-
-`ABCD(a)` command initializes _adjustable biased coin design_ with a parameter equal to `a`, 
-targeting `1:1` allocation.
-
-An output of the command is an isntance of ABCD.
 """
-struct ABCD <: RestrictedRandomization
-    target::Vector{Int64}
-    parameter::Number
+    ABCD(a)
 
-    function ABCD(target::Vector{Int64}, parameter::Number)
-        # getting number of treatments
-        ntrt = length(target)
-        
-        @assert parameter >= 0 "The procedures parameter, `a`, must be non-negative";
-        @assert ntrt == 2 "The procedure isn't implemented for multi-arm trials";
-        @assert allequal(target) "The procedure isn't implemented for unequal allocation";
-        
-        return new(target, parameter)
-    end
+Adjustable Biased Coin Design (**ABCD**), Baldi Antognini and Giovagnoli (2004).
+
+`ABCD(a)` initializes the adjustable biased coin design with parameter `a ≥ 0`, targeting
+`1:1` allocation. The allocation function is ``F_a(x) = (|x|^a + 1)^{-1}``; larger `a`
+forces balance more aggressively, and `a = 0` reduces to complete randomization.
+
+!!! note
+    This is the *adjustable* biased coin design of Baldi Antognini and Giovagnoli, not
+    Wei's (1977) adaptive biased coin design.
+
+# Examples
+```jldoctest
+julia> ABCD(2)
+ABCD(2): restricted randomization procedure, targeting 1:1 allocation in 2-arm trial.
+```
+"""
+struct ABCD{T<:Real} <: RestrictedRandomization
+    target::Vector{Int}
+    parameter::T
 end
-ABCD(parameter::Number) = ABCD([1, 1], parameter)
 
+function ABCD(target::AbstractVector{<:Real}, parameter::Real)
+    _check_target(target, "ABCD"; two_arm = true, equal = true, integer = true)
+    if parameter < 0
+        _argerr("ABCD: the parameter `a` must be non-negative; got $parameter.")
+    end
+    w = simplify(target)
+    return ABCD{typeof(parameter)}(w, parameter)
+end
+ABCD(parameter::Real) = ABCD([1, 1], parameter)
 
-"""Function calculates allocation probabilities for ABCD, given treatment numbers.
-# Call
-- `allocation_prb(rnd, N)`
-
-# Arguments
-- `rnd::ABCD`: an object, representing Adjustable Biased Coin Design.
-- `N::Vector{Int64}`: a vector of current treatment numbers.
 """
-function allocation_prb(rnd::ABCD, N::Vector{Int64})
-    # parameter of the randomization procedure
+    allocation_prb(rnd::ABCD, N)
+
+Allocation probabilities for ABCD, given the vector `N` of current treatment numbers.
+"""
+function allocation_prb(rnd::ABCD, N::AbstractVector{<:Integer})
     a = rnd.parameter
-
-    # current treatment imbalance
     d = N[1] - N[2]
-
-    # allocation function proposed by A. Baldi Antognini and A. Giovagnoli
-    p = abs(d)^a/(abs(d)^a + 1)
-
-    # probabilities of treatments' assignments
-    P = abs(d) <= 1 ? 0.5 : (d < -1 ? p : 1-p)  
-    prb = [P, 1-P]
-  
-    return prb
+    p = abs(d)^a / (abs(d)^a + 1)
+    P = abs(d) <= 1 ? 0.5 : (d < -1 ? p : 1 - p)
+    return [P, 1 - P]
 end

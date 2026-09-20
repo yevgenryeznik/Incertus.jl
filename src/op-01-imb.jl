@@ -1,257 +1,101 @@
-function calc_trt_numbers(trt::Matrix{Int64})
-    N = cumsum(trt, dims = 1)
+"""
+    calc_final_imb(sr)
 
-    return(N)
-end
+Distribution of the *final imbalance* across simulation runs.
 
-
-function calc_imb(trt::Matrix{Int64}, target::Vector{<:Number})
-    nsbj, ntrt = size(trt)
-
-    # calculating treatment numbers 
-    N = calc_trt_numbers(trt)
-
-    if (ntrt == 2) & (target[1] == target[2])
-        # calculating imbalance
-        return [N[j, 1] - N[j, 2] for j in 1:nsbj]
-    else
-        # target allocation proportions
-        ρ = target ./ sum(target)
-
-        # calculating (Euclidean) distance
-        return [sqrt((N[j, :] - j .* ρ)'*(N[j, :] - j .* ρ)) for j in 1:nsbj]
-    end
-end
-
-
-"""Function calculates final imbalance
-
-# Call
-`calc_final_imb(sr)`
-
-# Arguments
-- `sr::SimulatedRandomization`: an instance of `SimulatedRandomization`, an object, representing simulation output.
-
-# Result
-- A `Vector` of _final imbalance_ values obtained via simulations.
+Returns a `Vector{Float64}` (one value per run) for a single simulated procedure, or an
+[`OperatingCharacteristic`](@ref) whose rows are simulation runs for a vector of them.
 """
 function calc_final_imb(sr::SimulatedRandomization)
-    # target allocation ratio
-    target = sr.target
-
-    # extracting treatment assignments
-    trt = sr.trt
-
-    # getting simulation options
-    _, _, nsim = size(trt)
-
-    imb = [calc_imb(trt[:, :, s], target) for s in 1:nsim]
-    return [imb[s][end] for s in 1:nsim]    
+    imb = _imbalance(sr)
+    return Float64[imb[end, s] for s in axes(imb, 2)]
 end
 
+calc_final_imb(sr::AbstractVector{<:SimulatedRandomization}) =
+    _oc("final imbalance", "simulation run", _combine(calc_final_imb, sr), _labels(sr))
 
-"""Function calculates final imbalance
-
-# Call
-`calc_final_imb(sr)`
-
-# Arguments
-- `sr::Vector{SimulatedRandomization}`: a vector of instances of `SimulatedRandomization`, representing simulation output.
-
-# Result
-- A `DataFrame` of simulated _final imbalances_' values obtained via simulations.
 """
-function calc_final_imb(sr::Vector{SimulatedRandomization})
-    final_imb = hcat([calc_final_imb(item) for item in sr]...)
-    rnd_labels = [item.label for item in sr]
+    calc_expected_abs_imb(sr)
 
-    return DataFrame(final_imb, rnd_labels)
-end
-
-
-"""Function calculates expected absolute imbalance vs. allocation step.
-
-# Call
-`calc_expected_abs_imb(sr)`
-
-# Arguments
-- `sr::SimulatedRandomization`: an instance of `SimulatedRandomization`, an object, representing simulation output.
-
-# Result
-- A `Vector` of _expected absolute imbalance_ values summarized via simulations.
+Expected absolute imbalance ``E|D(j)|`` (two-arm equal allocation) or expected distance
+``E[d(j)]`` (general case) versus allocation step.
 """
 function calc_expected_abs_imb(sr::SimulatedRandomization)
-    # target allocation ratio
-    target = sr.target
-    
-    # extracting treatment assignments
-    trt = sr.trt
-
-    # getting simulation options
-    _, _, nsim = size(trt)
-
-    abs_imb = hcat([abs.(calc_imb(trt[:, :, s], target)) for s in 1:nsim]...)
-    expected_abs_imb = mean(abs_imb, dims = 2)
-
-    return vec(expected_abs_imb)
+    imb = _imbalance(sr)
+    return vec(Statistics.mean(abs.(imb); dims = 2))
 end
 
+calc_expected_abs_imb(sr::AbstractVector{<:SimulatedRandomization}) = _oc(
+    "expected absolute imbalance",
+    "allocation step",
+    _combine(calc_expected_abs_imb, sr),
+    _labels(sr),
+)
 
-"""Function calculates expected absolute imbalance vs. allocation step.
-
-# Call
-`calc_expected_abs_imb(sr)`
-
-# Arguments
-- `sr::Vector{SimulatedRandomization}`: a vector of instances of `SimulatedRandomization`, representing simulation output.
-
-# Result
-- A `DataFrame` of _expected absolute imbalances_' values summarized via simulations.
 """
-function calc_expected_abs_imb(sr::Vector{SimulatedRandomization})
-    expected_abs_imb = hcat([calc_expected_abs_imb(item) for item in sr]...)
-    rnd_labels = [item.label for item in sr]
+    calc_variance_of_imb(sr)
 
-    return DataFrame(expected_abs_imb, rnd_labels)
-end
+Second moment of the imbalance versus allocation step: ``E[D^2(j)]`` for a two-arm trial
+with equal allocation, and ``E[d^2(j)] = \\sum_k \\mathrm{var}[N_k(j)]`` in the general
+case.
 
-
-"""Function calculates variance of imbalance vs. allocation step.
-
-# Call
-`calc_variance_of_imb(sr)`
-
-# Arguments
-- `sr::SimulatedRandomization`: an instance of `SimulatedRandomization`, an object, representing simulation output.
-
-# Result
-- A `Vector` of _variance of imbalance_ values summarized via simulations.
+!!! note
+    This is the second moment, which coincides with the variance only when
+    ``E[D(j)] = 0``. That holds for equal allocation, but not for unequal allocation, nor
+    for the non-negative distance ``d(j)``. The name is retained for continuity with the
+    published notation; the quantity computed is the one entering the loss ``L(j)``.
 """
 function calc_variance_of_imb(sr::SimulatedRandomization)
-    # target allocation ratio
-    target = sr.target
-    
-    # extracting treatment assignments
-    trt = sr.trt
-
-    # getting simulation options
-    _, _, nsim = size(trt)
-
-    imb = hcat([calc_imb(trt[:, :, s], target) for s in 1:nsim]...)
-    imb2 = imb.^2
-    variance_of_imb = mean(imb2, dims = 2)
-
-    return vec(variance_of_imb)
+    imb = _imbalance(sr)
+    return vec(Statistics.mean(abs2.(imb); dims = 2))
 end
 
+calc_variance_of_imb(sr::AbstractVector{<:SimulatedRandomization}) = _oc(
+    "variance of imbalance",
+    "allocation step",
+    _combine(calc_variance_of_imb, sr),
+    _labels(sr),
+)
 
-"""Function calculates variance of imbalance vs. allocation step.
-
-# Call
-`calc_variance_of_imb(sr)`
-
-# Arguments
-- `sr::Vector{SimulatedRandomization}`: a vector of instances of `SimulatedRandomization`, representing simulation output.
-
-# Result
-- A `DataFrame` of _variances' of imbalance_ values summarized via simulations.
 """
-function calc_variance_of_imb(sr::Vector{SimulatedRandomization})
-    variance_of_imb = hcat([calc_variance_of_imb(item) for item in sr]...)
-    rnd_labels = [item.label for item in sr]
+    calc_expected_max_abs_imb(sr)
 
-    return DataFrame(variance_of_imb, rnd_labels)
-end
-
-
-"""Function calculates expected maximum absolute imbalance over first allocations vs. allocation step.
-
-# Call
-`calc_expected_max_abs_imb(sr)`
-
-# Arguments
-- `sr::SimulatedRandomization`: an instance of `SimulatedRandomization`, an object, representing simulation output.
-
-# Result
-- A `Vector` of _expected maximum absolute imbalance over firat allocations_ values summarized via simulations.
+Expected maximum absolute imbalance over the first ``j`` allocation steps,
+``E\\{\\max_{1 \\le i \\le j} |D(i)|\\}``, versus allocation step.
 """
 function calc_expected_max_abs_imb(sr::SimulatedRandomization)
-    # target allocation ratio
-    target = sr.target
-    
-    # extracting treatment assignments
-    trt = sr.trt
-
-    # getting simulation options
-    nsbj, _, nsim = size(trt)
-
-    abs_imb = hcat([abs.(calc_imb(trt[:, :, s], target)) for s in 1:nsim]...)
-    max_abs_imb = zeros(Number, nsbj, nsim)
-    for s in 1:nsim
-        for j in 1:nsbj
-            max_abs_imb[j, s] = maximum(abs_imb[1:j, s])
-        end
-    end
-    expected_max_abs_imb = mean(max_abs_imb, dims = 2)
-
-    return vec(expected_max_abs_imb)
+    imb = abs.(_imbalance(sr))
+    # Running maxima down each column in a single pass: the previous implementation
+    # recomputed `maximum(abs_imb[1:j, s])` for every `j`, which is quadratic in `n`.
+    running = accumulate(max, imb; dims = 1)
+    return vec(Statistics.mean(running; dims = 2))
 end
 
+calc_expected_max_abs_imb(sr::AbstractVector{<:SimulatedRandomization}) = _oc(
+    "expected maximum absolute imbalance",
+    "allocation step",
+    _combine(calc_expected_max_abs_imb, sr),
+    _labels(sr),
+)
 
-"""Function calculates expected maximum absolute imbalance over first allocations vs. allocation step.
-
-# Call
-`calc_expected_max_abs_imb(sr)`
-
-# Arguments
-- `sr::Vector{SimulatedRandomization}`: a vector of instances of `SimulatedRandomization`, representing simulation output.
-
-# Result
-- A `DataFrame` of _expected maximum absolute imbalances'_ values (over first allocations) summarized via simulations.
 """
-function calc_expected_max_abs_imb(sr::Vector{SimulatedRandomization})
-    expected_max_abs_imb = hcat([calc_expected_max_abs_imb(item) for item in sr]...)
-    rnd_labels = [item.label for item in sr]
+    calc_cummean_loss(sr)
 
-    return DataFrame(expected_max_abs_imb, rnd_labels)
-end
+Cumulative average loss (Atkinson, 2002) versus allocation step:
 
-
-"""Function calculates cumulative average loss vs. allocation step.
-
-# Call
-`calc_cummean_loss(sr)`
-
-# Arguments
-- `sr::SimulatedRandomization`: an instance of `SimulatedRandomization`, an object, representing simulation output.
-
-# Result
-- A `Vector` of _cumulative average loss'_ values summarized via simulations.
+```math
+L(j) = \\frac{1}{j}\\sum_{i=1}^{j} \\frac{E[D^2(i)]}{i}.
+```
 """
 function calc_cummean_loss(sr::SimulatedRandomization)
-    
     variance_of_imb = calc_variance_of_imb(sr)
-    sbj = eachindex(variance_of_imb)
-
-    cummean_loss = cumsum(variance_of_imb ./ sbj) ./sbj
-    return cummean_loss
+    steps = 1:length(variance_of_imb)
+    return _cummean(variance_of_imb ./ steps)
 end
 
-
-"""Function calculates cumulative average loss vs. allocation step.
-
-# Call
-`calc_cummean_loss(sr)`
-
-# Arguments
-- `sr::Vector{SimulatedRandomization}`: a vector of instances of `SimulatedRandomization`, representing simulation output.
-
-# Result
-- A `DataFrame` of _cumulative average losses'_ values summarized via simulations.
-"""
-function calc_cummean_loss(sr::Vector{SimulatedRandomization})
-    cummean_loss = hcat([calc_cummean_loss(item) for item in sr]...)
-    rnd_labels = [item.label for item in sr]
-
-    return DataFrame(cummean_loss, rnd_labels)
-end
+calc_cummean_loss(sr::AbstractVector{<:SimulatedRandomization}) = _oc(
+    "cumulative average loss",
+    "allocation step",
+    _combine(calc_cummean_loss, sr),
+    _labels(sr),
+)

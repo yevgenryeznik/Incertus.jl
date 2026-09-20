@@ -1,0 +1,13 @@
+# Julia
+Manifest.toml
+/docs/build/
+/docs/site/
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+/deps/deps.jl
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/

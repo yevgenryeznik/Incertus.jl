@@ -1,46 +1,41 @@
-"""A type of rectricted randomization, representing _**B**_ig _**S**_tick _**D**_esign (_**BSD**_).
+"""
+    BSD(mti)
 
-`BSD(mti)` command initializes _big stick design_ with a parameter equal to `mti`, 
-targeting `1:1` allocation.
+Big Stick Design (**BSD**), Soares and Wu (1983).
 
-An output of the command is an isntance of BSD.
+`BSD(mti)` initializes the big stick design with maximum tolerated imbalance `mti > 0`,
+targeting `1:1` allocation: assignments are made by fair coin tossing unless the imbalance
+has reached `mti`, in which case the under-represented arm is assigned with certainty.
+
+# Examples
+```jldoctest
+julia> BSD(3)
+BSD(3): restricted randomization procedure, targeting 1:1 allocation in 2-arm trial.
+```
 """
 struct BSD <: RestrictedRandomization
-    target::Vector{<:Number}
-    parameter::Int64
-
-    function BSD(target::Vector{<:Number}, parameter::Int64)
-        # getting number of treatments
-        ntrt = length(target)
-        
-        @assert parameter >= 0 "The procedures parameter, `mti`, must be non-negative";
-        @assert ntrt == 2 "The procedure isn't implemented for multi-arm trials";
-        @assert allequal(target) "The procedure isn't implemented for unequal allocation";
-
-        return new(target, parameter)
-    end
+    target::Vector{Int}
+    parameter::Int
 end
-BSD(parameter::Int64) = BSD([1, 1], parameter)
 
+function BSD(target::AbstractVector{<:Real}, parameter::Integer)
+    _check_target(target, "BSD"; two_arm = true, equal = true, integer = true)
+    # `mti` must be strictly positive: with `mti = 0` the design degenerates to assigning
+    # every subject to the second arm.
+    _check_positive(parameter, "mti", "BSD")
+    w = simplify(target)
+    return BSD(w, Int(parameter))
+end
+BSD(parameter::Integer) = BSD([1, 1], parameter)
 
-"""Function calculates allocation probabilities for BSD, given treatment numbers.
-# Call
-- `allocation_prb(rnd, N)`
-
-# Arguments
-- `rnd::BSD`: an object, representing Big Stick Design.
-- `N::Vector{Int64}`: a vector of current treatment numbers.
 """
-function allocation_prb(rnd::BSD, N::Vector{Int64})
-    # getting MTI parameter
-    mti = rnd.parameter
+    allocation_prb(rnd::BSD, N)
 
-    # calculating current treatment imbalance
+Allocation probabilities for BSD, given the vector `N` of current treatment numbers.
+"""
+function allocation_prb(rnd::BSD, N::AbstractVector{<:Integer})
+    mti = rnd.parameter
     d = N[1] - N[2]
- 
-    # probabilities of treatments' assignments
-    P = abs(d) < mti ? 0.5 : (d == mti ? 0 : 1)    
-    prb = [P, 1-P]
-    
-    return prb
+    P = abs(d) < mti ? 0.5 : (d == mti ? 0.0 : 1.0)
+    return [P, 1 - P]
 end

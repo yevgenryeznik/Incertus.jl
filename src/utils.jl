@@ -1,65 +1,96 @@
-# function used to simplify target allocation (by dividing by GCD)
-simplify(target::Vector{<:Number}) = @match target begin
-    w::Vector{Int64} || w::Vector{Rational{Int64}} => Int.(w ./ gcd(w))
-    _                                              => target
-end
+#####
+##### Formatting of procedure parameters
+#####
 
+"""
+    as_string(parameter) -> String
 
-# function represents a `Number` as a string
-as_string(parameter::Number) = @match parameter begin
-    p::Rational{Int64} => "$(numerator(p))/$(denominator(p))"
-    p::Float64         => "$(round(p, digits = 2))" 
-    p::Int64           => "$(p)"
-end
+Render a randomization procedure's parameter for use in a label.
 
+Rational parameters keep their exact `p/q` form; floating-point parameters are rendered to
+six significant digits. (The parameter is deliberately *not* rounded to two decimal places:
+labels are used as column names for simulation output, so two procedures differing only in
+their parameter must not collapse onto the same label.)
+"""
+as_string(p::Rational) = "$(numerator(p))/$(denominator(p))"
+as_string(p::Integer) = string(p)
+as_string(p::AbstractFloat) = isinteger(p) ? string(Int(p)) : string(round(p; sigdigits = 6))
+as_string(p::Real) = string(p)
+as_string(p::Number) = string(p)
 
-"""Function sets a label for a randomization procedure.
-An example:
-```julia-repl
-julia> w = [1, 2, 3, 4]
-4-element Vector{Int64}:
- 1
- 2
- 3
- 4
+#####
+##### Labels
+#####
 
-julia> dlud = DLUD(w, 2)
-DLUD(2): restricted randomization procedure, targeting 1:2:3:4 allocation in 4-arm trial.
+"""
+    label(rnd::Randomization) -> String
 
-julia> label(dlud)
+Return a short label identifying a randomization procedure and its parameters, e.g.
+`"EBCD(2/3)"`. Labels are used as column names in simulation output, so they include every
+parameter that distinguishes one instance of a procedure from another.
+
+# Examples
+```jldoctest
+julia> label(DLUD([1, 2, 3, 4], 2))
 "DLUD(2)"
+
+julia> label(CRD())
+"CRD"
+
+julia> label(RAND(20))
+"RAND(20)"
 ```
 """
-function label(rnd::Union{CompleteRandomization, RestrictedRandomization}) 
-    procedure = "$(typeof(rnd))"
-    if procedure in ["CRD", "RAND","TBD", "TMD"]
-        return procedure
-    else
-        fields = fieldnames(typeof(rnd)) 
-        values = [as_string(getfield(rnd, f)) for f in fields if f != :target]
-    
-        return procedure * "(" * join(values, ", ") * ")"
-    end    
+function label(rnd::Randomization)
+    procedure = string(nameof(typeof(rnd)))
+    fields = fieldnames(typeof(rnd))
+    values = [as_string(getfield(rnd, f)) for f in fields if f !== :target]
+    isempty(values) && return procedure
+    return procedure * "(" * join(values, ", ") * ")"
 end
 
+"""
+    _unique_labels(labels)
 
-# function used to display randomization procedure.
-function Base.show(io::IO, rnd::Union{CompleteRandomization, RestrictedRandomization})
-    # it is assumed that any object of `CRD` or `RestrictedRandomization` subtype
-    # has the following field: `target`
-    target = rnd.target
-    lab = label(rnd)
-
-    tar = join(target, ":")  # String representation of the target allocation ratio
-    ntrt = length(target)    # Calculating number of treatment arms
-    class = @match rnd begin # Class of randomization: complete or restricted
-        r::CRD => "complete"
-        _      => "restricted"
+Ensure a set of procedure labels can be used as column names, raising an informative error
+when two simulated procedures share a label.
+"""
+function _unique_labels(labels::AbstractVector{<:AbstractString})
+    if length(unique(labels)) != length(labels)
+        dups = unique([l for l in labels if count(==(l), labels) > 1])
+        _argerr(
+            "the simulated procedures do not have distinct labels (duplicated: " *
+            join(dups, ", ") *
+            "). Simulation output is keyed by label, so each procedure passed to " *
+            "`simulate` must be distinguishable.",
+        )
     end
+    return String.(labels)
+end
 
-    description = "$(lab): $(class) randomization procedure, targeting $(tar) allocation in $(ntrt)-arm trial."
-    println(io, description)
+#####
+##### Display
+#####
+#
+# Julia convention: the two-argument `show` is the compact, single-line form used inside
+# containers and in string interpolation; the multi-line form belongs to the
+# `MIME"text/plain"` method. The previous implementation printed a multi-line description
+# from the two-argument method and wrote it to `stdout` rather than to `io`.
 
+function Base.show(io::IO, rnd::Randomization)
+    print(io, label(rnd))
     return nothing
 end
 
+function Base.show(io::IO, ::MIME"text/plain", rnd::Randomization)
+    target = rnd.target
+    tar = join(target, ":")
+    ntrt = length(target)
+    class = rnd isa CompleteRandomization ? "complete" : "restricted"
+    print(
+        io,
+        "$(label(rnd)): $(class) randomization procedure, targeting $(tar) allocation " *
+        "in $(ntrt)-arm trial.",
+    )
+    return nothing
+end

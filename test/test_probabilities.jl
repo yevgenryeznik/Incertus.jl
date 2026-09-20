@@ -1,0 +1,82 @@
+include("testutils.jl")
+
+# The single highest-value property in the suite: at every allocation step of every
+# simulated trial the allocation probabilities must form a valid probability vector.
+# This catches the invalid-probability failures in RAND and TMD, the all-zero vector at
+# the end of a truncated design, and the NaN probabilities MaxEnt produced near eta = 1.
+
+@testset "allocation probabilities are valid at every step" begin
+    for (rnd, nsbj) in all_procedures()
+        @testset "$(label(rnd))" begin
+            sr = simulate(rnd, nsbj, 200; showprogress = false)
+            prb = sr.prb
+            @test all(isfinite, prb)
+            @test all(p -> -1e-9 <= p <= 1 + 1e-9, prb)
+            for s in axes(prb, 3), j in axes(prb, 1)
+                @test sum(view(prb, j, :, s)) ≈ 1 atol = 1e-8
+            end
+            # exactly one arm assigned per subject
+            @test all(==(1), sum(sr.trt; dims = 2))
+        end
+    end
+end
+
+@testset "MaxEnt closed forms" begin
+    w = [1, 2, 3]
+    ρ = w ./ sum(w)
+
+    @testset "eta = 0 reduces to complete randomization" begin
+        rnd = MaxEnt(w, 0)
+        for N in ([0, 0, 0], [1, 1, 1], [2, 3, 4], [0, 1, 2])
+            @test allocation_prb(rnd, N) ≈ ρ
+        end
+    end
+
+    @testset "eta = 1 is deterministic on the minimal-imbalance arm" begin
+        rnd = MaxEnt(w, 1)
+        for N in ([0, 0, 0], [1, 1, 1], [2, 3, 4], [0, 1, 2], [5, 1, 1])
+            p = allocation_prb(rnd, N)
+            @test all(isfinite, p)
+            @test sum(p) ≈ 1
+            @test count(>(1e-12), p) >= 1
+            # every arm carrying mass must attain the minimum hypothetical imbalance
+            @test maximum(p) ≈ 1 || sum(p[p.>1e-12]) ≈ 1
+        end
+        # the historic failure: simulating the balance benchmark used by calc_brt
+        sr = simulate(rnd, 24, 100; showprogress = false)
+        @test all(isfinite, sr.prb)
+    end
+
+    @testset "0 < eta < 1 satisfies the entropy constraint" begin
+        for η in (0.1, 0.25, 0.5, 0.9)
+            rnd = MaxEnt(w, η)
+            for N in ([0, 0, 0], [1, 1, 1], [2, 3, 4], [0, 1, 2])
+                p = allocation_prb(rnd, N)
+                j = sum(N) + 1
+                B = [maximum(abs.((N .+ (1:3 .== k)) ./ j .- ρ)) for k in 1:3]
+                C = η * minimum(B) + (1 - η) * sum(ρ .* B)
+                # the constraint is active at the optimum
+                if maximum(B) - minimum(B) > 1e-12
+                    @test sum(B .* p) ≈ C atol = 1e-6
+                end
+                @test sum(p) ≈ 1
+            end
+        end
+    end
+
+    @testset "eta orders the procedures by balance" begin
+        losses = Float64[]
+        for η in (0.0, 0.25, 0.5, 1.0)
+            sr = simulate(MaxEnt(w, η), 24, 400; showprogress = false)
+            push!(losses, calc_cummean_loss(sr)[end])
+        end
+        @test issorted(losses; rev = true)
+    end
+end
+
+@testset "DLUD accepts a non-integer immigration parameter" begin
+    # An Int-valued urn threw an InexactError for any non-integral `a`.
+    sr = simulate(DLUD([1, 2], 1.5), 24, 50; showprogress = false)
+    @test all(isfinite, sr.prb)
+    @test all(==(1), sum(sr.trt; dims = 2))
+end

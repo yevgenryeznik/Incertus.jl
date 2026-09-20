@@ -1,43 +1,57 @@
-"""A type of rectricted randomization, representing _**Rand**_om Allocation Rule (_**Rand**_).
-
-`RAND(n)` command initializes a _random allocation rule_ , targeting `1:1` allocation 
-in a trial with a _sample size_ equal to `n`.
-
-`RAND(w, n)` command initializes a _random allocation rule_ , targeting allocation 
-specified by `w` in a trial with a _sample size_ equal to `n`.
-
-An output of both commands is an instance of `RAND`.
 """
-struct RAND <: RestrictedRandomization
-    target::Vector{Int64}
-    parameter::Int64
+    RAND(n)
+    RAND(w, n)
 
-    RAND(target::Vector{Int64}, parameter::Int64) = new(simplify(target), parameter)
+Random Allocation Rule (**Rand**).
+
+`RAND(n)` initializes a random allocation rule targeting `1:1` allocation in a trial of
+sample size `n`; `RAND(w, n)` targets the allocation ratio `w`.
+
+The design allocates exactly `n * wₖ / sum(w)` subjects to arm `k`, so the sample size must
+be a multiple of `sum(w)`. This is validated at construction: without the check, the
+procedure silently produces negative allocation probabilities partway through the trial.
+
+# Examples
+```jldoctest
+julia> RAND([1, 2], 12)
+RAND(12): restricted randomization procedure, targeting 1:2 allocation in 2-arm trial.
+```
+"""
+struct RAND{T<:Integer} <: RestrictedRandomization
+    target::Vector{T}
+    parameter::Int
 end
-RAND(parameter::Int64) = RAND([1, 1], parameter)
 
-
-"""Function calculates allocation probabilities for RAND, given treatment numbers.
-# Call
-- `allocation_prb(rnd, N)`
-
-# Arguments
-- `rnd::RAND`: an object, representing Random Allocation Rule.
-- `N::Vector{Int64}`: a vector of current treatment numbers.
-"""
-function allocation_prb(rnd::RAND, N::Vector{Int64})
-    # target allocation
-    w = rnd.target
-        
-    # getting a block size (for Rand, it is equal to the total sample size)
-    nsbj = rnd.parameter
-
-    # indicating a current allocation step (current subject's ID)
-    j = sum(N) + 1
-    
-    # probabilities of treatments' assignments
+function RAND(target::AbstractVector{<:Real}, parameter::Integer)
+    _check_target(target, "RAND"; integer = true)
+    _check_positive(parameter, "n", "RAND")
+    w = simplify(target)
     W = sum(w)
-    prb = [(w[i]/W*nsbj - N[i])/(nsbj - (j-1)) for i in eachindex(w)]
-
-    return prb
+    if parameter % W != 0
+        _argerr(
+            "RAND: the sample size (n = $parameter) must be a multiple of sum(w) = $W so " *
+            "that each arm has an integer target sample size; got n/sum(w) = " *
+            "$(parameter / W).",
+        )
+    end
+    return RAND{eltype(w)}(w, Int(parameter))
 end
+RAND(parameter::Integer) = RAND([1, 1], parameter)
+
+"""
+    allocation_prb(rnd::RAND, N)
+
+Allocation probabilities for the random allocation rule, given the vector `N` of current
+treatment numbers.
+"""
+function allocation_prb(rnd::RAND, N::AbstractVector{<:Integer})
+    w = rnd.target
+    nsbj = rnd.parameter
+    W = sum(w)
+    j = sum(N) + 1
+
+    denom = nsbj - (j - 1)
+    return [(w[i] / W * nsbj - N[i]) / denom for i in eachindex(w)]
+end
+
+required_nsbj(rnd::RAND) = rnd.parameter

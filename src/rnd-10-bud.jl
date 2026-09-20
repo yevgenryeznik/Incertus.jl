@@ -1,51 +1,46 @@
-"""A type of rectricted randomzation, representing _**B**_lock _**U**_rn _**D**_esign (_**BUD**_).
-
-`BUD(λ)` command initializes _block urn desin_ with a parameter equal to ``λ``, 
-targeting `1:1` allocation.
-
-`BUD(w, λ)` command initializes _block urn desin_ with a parameter equal to ``λ``, 
-targeting allocation specified by `w`.
-
-An output of both commands is an instance of `BUD`.
 """
-struct BUD <: RestrictedRandomization
-    target::Vector{Int64}
-    parameter::Int64
+    BUD(λ)
+    BUD(w, λ)
 
-    function BUD(target::Vector{Int64}, parameter::Int64) 
-        @assert eltype(target) == Int64 "The procedure isn't implemented for non-integer target allocation!";
-        @assert parameter > 0 "The procedure's parameter, `λ`, must be positive!";    
-        
-        return new(simplify(target), parameter)
-    end
-    
+Block Urn Design (**BUD**), Zhao and Weng (2011).
+
+`BUD(λ)` initializes the block urn design with parameter `λ > 0` targeting `1:1`
+allocation; `BUD(w, λ)` targets the allocation ratio `w`. The design is less predictable
+than [`PBD`](@ref) while keeping the imbalance bounded.
+
+# Examples
+```jldoctest
+julia> BUD([1, 2, 3], 2)
+BUD(2): restricted randomization procedure, targeting 1:2:3 allocation in 3-arm trial.
+```
+"""
+struct BUD{T<:Integer} <: RestrictedRandomization
+    target::Vector{T}
+    parameter::Int
 end
-BUD(parameter::Int64) = BUD([1, 1], parameter)
 
-"""Function calculates allocation probabilities for BUD, given treatment numbers.
-# Call
-- `allocation_prb(rnd, N)`
+function BUD(target::AbstractVector{<:Real}, parameter::Integer)
+    _check_target(target, "BUD"; integer = true)
+    _check_positive(parameter, "λ", "BUD")
+    w = simplify(target)
+    return BUD{eltype(w)}(w, Int(parameter))
+end
+BUD(parameter::Integer) = BUD([1, 1], parameter)
 
-# Arguments
-- `rnd::BUD`: an object, representing Block Urn Design.
-- `N::Vector{Int64}`: a vector of current treatment numbers.
 """
-function allocation_prb(rnd::BUD, N::Vector{Int64})
-    # parameter of the randomization procedure (BUD)
-    λ = rnd.parameter
+    allocation_prb(rnd::BUD, N)
 
-    # target allocation
+Allocation probabilities for BUD, given the vector `N` of current treatment numbers.
+"""
+function allocation_prb(rnd::BUD, N::AbstractVector{<:Integer})
+    λ = rnd.parameter
     w = rnd.target
     W = sum(w)
-    
-    # current subject's ID
     j = sum(N) + 1
 
-    # the number of minimal balanced sets in previous assignments
-    k = minimum([floor(N[i]/w[i]) for i in eachindex(w)])
+    # number of complete minimal balanced sets among the previous assignments
+    k = minimum(fld(N[i], w[i]) for i in eachindex(w))
 
-    # probabilities of treatments' assignments
-    prb = [(w[i]*(λ + k) - N[i])/(W*(λ + k) - (j-1)) for i in eachindex(w)]
-
-    return prb 
+    denom = W * (λ + k) - (j - 1)
+    return [(w[i] * (λ + k) - N[i]) / denom for i in eachindex(w)]
 end

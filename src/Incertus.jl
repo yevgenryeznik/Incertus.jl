@@ -1,25 +1,31 @@
+"""
+    Incertus
+
+Simulation of restricted randomization procedures for two- and multi-arm clinical trials
+targeting equal or unequal allocation.
+
+The package generates randomization sequences for a chosen procedure and evaluates its
+operating characteristics — balance, randomness, their trade-off, and the allocation ratio
+preserving property — by Monte Carlo simulation.
+
+See the [documentation](https://yevgenryeznik.github.io/Incertus.jl/stable/) for a guided
+introduction.
+"""
 module Incertus
 
-using CategoricalArrays
-using ColorSchemes
-using DataFrames
-using Distributions
-using Latexify
-using Match
-using Pipe
-using Plots
-using Printf
-using ProgressMeter
-using Random: seed!
-using Roots
-using StatsBase
-using StatsPlots
-using Statistics
+import DataFrames
+import ProgressMeter
+import Random
+import RecipesBase
+import Statistics
 
-abstract type Randomization end
-abstract type CompleteRandomization <: Randomization end
-abstract type RestrictedRandomization <: Randomization end
+using Printf: @sprintf
 
+# Core types, validation and sampling helpers
+include("types.jl")
+include("utils.jl")
+
+# Randomization procedures
 include("rnd-01-crd.jl")
 include("rnd-02-pbd.jl")
 include("rnd-03-rand.jl")
@@ -38,41 +44,37 @@ include("rnd-15-maxent.jl")
 include("rnd-16-dlud.jl")
 include("rnd-17-tmd.jl")
 
+# Simulation engine
 include("simulation.jl")
+
+# Operating characteristics
+include("op-00-oc.jl")
 include("op-01-imb.jl")
 include("op-02-rand.jl")
 include("op-03-brt.jl")
 include("op-04-arp.jl")
-include("op-05-visualize.jl")
-include("utils.jl")
+include("op-05-recipes.jl")
 
-export DataFrame
+# Type hierarchy
+export Randomization, CompleteRandomization, RestrictedRandomization
 
-export Randomization
-export CompleteRandomization
-export CRD
-export RestrictedRandomization
-export CRD, PBD, RAND, TBD, EBCD, ABCD, GBCD, BSD, BCDWIT, BUD, EUD, BBCD, MWUD, DBCD, MaxEnt, DLUD, TMD
-export SimulatedRandomization
-export ARP
-export simulate
-export allocation_prb
+# Randomization procedures
+export CRD, PBD, RAND, TBD, EBCD, ABCD, GBCD, BSD, BCDWIT
+export BUD, EUD, BBCD, MWUD, DBCD, MaxEnt, DLUD, TMD
 
-export calc_final_imb
-export calc_expected_abs_imb
-export calc_variance_of_imb
-export calc_expected_max_abs_imb
-export calc_cummean_loss
-export calc_cummean_epcg
-export calc_cummean_pda
-export calc_fi
-export calc_brt
-export eval_arp
+# Simulation
+export SimulatedRandomization, simulate, allocation_prb, label
+export assignments, nsubjects, narms, nsimulations
 
-export plot
-export heatmap
-export violin
+# Operating characteristics
+export OperatingCharacteristic
+export calc_final_imb, calc_expected_abs_imb, calc_variance_of_imb
+export calc_expected_max_abs_imb, calc_cummean_loss
+export calc_cummean_epcg, calc_cummean_pda, calc_fi
+export calc_brt, BRTReference, brt_reference
+export ARP, eval_arp, max_arp_deviation
 
-export label
+# Visualization helpers (plotting itself is provided by RecipesBase recipes)
+export long, as_matrix
 
 end # module Incertus

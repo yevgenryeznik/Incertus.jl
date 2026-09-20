@@ -2,205 +2,210 @@
 
 > *"The Julia Lego Blocks for Randomized Clinical Trial Designs"*
 
-A `Julia` package to simulate randomization procedures for **two- and multi-arm clinical trials** targeting **equal or unequal allocation**. Incertus.jl generates treatment randomization sequences of a given length and evaluates the operating characteristics of any chosen procedure through Monte Carlo simulation — fast enough to use interactively, and open-ended enough to accommodate new designs.
-
-[![v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue)](https://github.com/yevgenryeznik/Incertus.jl/releases/tag/v0.1.0)
+[![CI](https://github.com/yevgenryeznik/Incertus.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/yevgenryeznik/Incertus.jl/actions/workflows/CI.yml)
+[![Docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://yevgenryeznik.github.io/Incertus.jl/stable/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
-[![Julia](https://img.shields.io/badge/language-Julia-purple)](https://julialang.org/)
-[![Docs](https://img.shields.io/badge/docs-online-orange)](https://yevgenryeznik.github.io/Incertus.jl/build/)
 
----
+A Julia package for simulating restricted randomization procedures in **two- and multi-arm
+clinical trials** targeting **equal or unequal allocation**. `Incertus.jl` generates
+randomization sequences of a given length and evaluates the operating characteristics of a
+chosen procedure by Monte Carlo simulation.
 
 ## Overview
 
-Randomization is the cornerstone of any comparative clinical trial. The choice of randomization procedure involves a fundamental trade-off between two competing objectives:
+The choice of a randomization procedure trades off two competing objectives:
 
-- **Balance** — keeping treatment group sizes close to the target allocation ratio throughout the trial
-- **Randomness** — making the sequence of treatment assignments unpredictable, thereby guarding against selection bias
+- **Balance** — keeping the treatment group sizes close to the target allocation ratio
+  throughout the trial;
+- **Randomness** — keeping the sequence of assignments unpredictable, guarding against
+  selection bias.
 
-Incertus.jl provides a unified, simulation-based framework for exploring this trade-off across a broad catalogue of randomization designs, for trials with any number of arms and any target allocation ratio — including irrational-valued proportions that arise from optimal design theory.
+`Incertus.jl` provides a simulation-based framework for exploring that trade-off across a
+broad catalogue of designs, for any number of arms and any fixed target allocation ratio —
+including the irrational-valued proportions that arise from optimal design theory.
 
-### Associated Paper
+### Associated paper
 
-> Ryeznik, Y. and Sverdlov, O. *Incertus.jl — The Julia Lego Blocks for Randomized Clinical Trial Designs.* arXiv preprint, 2024. [arXiv:2407.14248](https://arxiv.org/abs/2407.14248)
-
-### Documentation
-
-Full package documentation is available at:
-**[yevgenryeznik.github.io/Incertus.jl/build/](https://yevgenryeznik.github.io/Incertus.jl/build/)**
-
----
-
-## Features
-
-- **Multi-arm support** — works for K ≥ 2 treatment arms with any fixed target allocation ratio ρ₁ : ρ₂ : … : ρ_K
-- **Equal and unequal allocation** — both integer-ratio (e.g., 1:1, 1:2, 2:3:1) and irrational-valued optimal allocation proportions
-- **Large procedure catalogue** — implements the most important restricted randomization designs from the clinical trial literature, covering the full balance/randomness spectrum
-- **Monte Carlo simulation engine** — evaluates statistical operating characteristics for any design at any sample size
-- **R interoperability** — can be called from R via `JuliaCall` or `JuliaConnectoR`
-- **Open-ended architecture** — new randomization procedures can be plugged in alongside the existing ones
-- **Validation tool** — useful for verifying randomization methods for which no other software implementation is readily available
-
----
-
-## Randomization Procedures Implemented
-
-### Group 1 — Designs for Integer-Ratio (Equal or Simple Unequal) Allocation
-
-These procedures are suited for trials where the target ratio can be expressed as small positive integers (e.g., 1:1, 2:1, 1:2:1). Many enforce a **Maximum Tolerated Imbalance (MTI)** constraint — a pre-specified bound on how far the running allocation can deviate from target at any point in the trial.
-
-| Abbreviation | Procedure | Key Property |
-|---|---|---|
-| **CRD** | Complete Randomization Design | No imbalance control; maximum randomness |
-| **PBD** | Permuted Block Design | Perfect balance within blocks; highest predictability |
-| **BSD** | Big Stick Design (Soares & Wu, 1983) | MTI; forces balance only when bound is hit |
-| **EBCD** | Efron's Biased Coin Design (Efron, 1971) | Probabilistic balance control; tunable via bias parameter *p* |
-| **ABCD** | Accelerated Biased Coin Design (Wei, 1977) | Urn-based; balance and randomness trade-off |
-| **BUD** | Block Urn Design (Zhao & Weng, 2011) | Urn-based; resets blocks to reduce predictability |
-| **DLUD** | Drop-the-Loser Urn Design (Ivanova, 2003) | Low variability urn design; near-optimal balance |
-
-### Group 2 — Designs for Any Fixed Allocation (Including Irrational Proportions)
-
-These procedures can target any fixed allocation proportion ρ₁ : … : ρ_K, including non-integer (irrational) values arising from optimal design theory (e.g., D-optimal allocation in dose-response studies).
-
-| Abbreviation | Procedure | Key Property |
-|---|---|---|
-| **CRD** | Complete Randomization (multinomial) | Assigns independently with P(arm k) = ρ_k |
-| **MWUD** | Mass Weighted Urn Design (Zhao, 2015) | Controlled maximum imbalance; good balance/randomness trade-off |
-| **DBCD** | Doubly Adaptive Biased Coin Design (Hu & Zhang, 2004) | Adaptive; targets any fixed allocation with high precision |
-| **MaxEnt** | Maximum Entropy Constrained Balance Randomization (Klotz, 1978) | Maximises allocation entropy subject to a balance constraint; tunable via η |
-
----
-
-## Performance Metrics
-
-All procedures are evaluated through the following operating characteristics, estimated via Monte Carlo simulation:
-
-| Metric | Symbol | What It Measures |
-|--------|--------|-----------------|
-| **Maximum Probability of Maximum Imbalance** | MPM(n) | Expected worst-case deviation from target allocation across all steps up to n |
-| **Average Squared Deviation** | ASD(n) | Average squared imbalance from target allocation; measures overall balance |
-| **Forcing Index** | FI(n) | Proportion of allocation steps that are deterministic; measures loss of randomness |
-| **Selection Bias Factor** | SBF | Expected proportion of assignments correctly guessed by an unblinded observer |
-| **Overall Distance** | D(n) | Combined balance/randomness summary: Euclidean distance from the (0,0) ideal in (ASD, FI) space |
-| **ARP Property** | — | Allocation Ratio Preserving: whether unconditional treatment probabilities equal ρ_k at every step |
-
-The ARP property is assessed via a plot of unconditional randomization probabilities π_{jk} against the allocation step j, for each arm k. Departures from ρ_k signal a non-ARP procedure.
-
----
+> Ryeznik, Y. and Sverdlov, O. *Incertus.jl — The Julia Lego Blocks for Randomized Clinical
+> Trial Designs.* arXiv preprint, 2024. [arXiv:2407.14248](https://arxiv.org/abs/2407.14248)
 
 ## Installation
 
-From the Julia package manager:
-
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/yevgenryeznik/Incertus.jl")
+Pkg.add(url = "https://github.com/yevgenryeznik/Incertus.jl")
 ```
 
-Or in `Pkg` REPL mode (press `]`):
+`Incertus.jl` depends only on `DataFrames`, `ProgressMeter` and `RecipesBase` beyond the
+standard library, so it loads quickly. Plotting is provided through plot recipes: load
+`Plots` yourself when you want to draw something.
 
-```
-pkg> add https://github.com/yevgenryeznik/Incertus.jl
-```
+## Quick start
 
----
-
-## Quick Start
+A randomization procedure is an object; `simulate` runs it.
 
 ```julia
 using Incertus
 
-# --- 1. Define a target allocation for a 3-arm trial (1:1:1) ---
-n      = 60
-target = [1, 1, 1]   # equal allocation
+nsbj = 8       # number of subjects
+nsim = 1       # number of simulation runs
 
-# --- 2. Generate a single randomization sequence using a Permuted Block Design ---
-seq = pbd(n, target, block_size=6)
+# a permuted block design with blocks of size 2λ = 4, targeting 1:1 allocation
+sr = simulate(PBD(2), nsbj, nsim)
 
-# --- 3. Evaluate operating characteristics via Monte Carlo ---
-nsim    = 10_000
-results = simulate(PBD(block_size=6), n, target; nsim=nsim)
-# results contains MPM, ASD, FI, SBF, and ARP estimates at each allocation step
+assignments(sr)            # the randomization sequence, as arm indices
+sr.prb[:, :, 1]            # the allocation probabilities used at each step
 ```
 
-For unequal allocation with irrational proportions (e.g., D-optimal for a 3-arm dose-response study):
+Comparing several procedures at once, for a 1:1 trial with 50 subjects:
 
 ```julia
-target_proportions = [0.407, 0.336, 0.257]   # D-optimal allocation proportions
+using Incertus
 
-results_mwud = simulate(MWUD(alpha=10), n, target_proportions; nsim=10_000)
-results_dbcd = simulate(DBCD(gamma=2),  n, target_proportions; nsim=10_000)
+nsbj, nsim = 50, 10_000
+
+rnd = [CRD(), PBD(2), RAND(nsbj), BSD(3), EBCD(2//3)]
+sr  = simulate(rnd, nsbj, nsim)
+
+fi   = calc_fi(sr)                  # forcing index vs. allocation step
+loss = calc_cummean_loss(sr)        # cumulative average loss vs. allocation step
+brt  = calc_brt(sr)                 # balance-randomness trade-off
 ```
 
----
+A multi-arm trial with unequal allocation — `w` may be integer-valued or any positive
+(possibly irrational) vector:
 
-## Repository Structure
+```julia
+w = [1, 2, 3]                                    # 1:2:3 allocation in a 3-arm trial
+rnd = [CRD(w), PBD(w, 1), BUD(w, 2), MWUD(w, 4), DBCD(w, 2), MaxEnt(w, 0.5)]
+sr  = simulate(rnd, 60, 10_000)
 
-```
-Incertus.jl/
-├── src/              # Package source: procedure implementations, simulation engine, metrics
-├── docs/             # Documentation source (Documenter.jl)
-├── Project.toml      # Package dependencies and metadata
-├── Manifest.toml     # Resolved dependency versions
-├── LICENSE           # GPL-3.0
-└── README.md
+eval_arp(sr)                                     # allocation ratio preserving property
 ```
 
----
+```julia
+ρ = [0.407, 0.336, 0.257]                        # D-optimal allocation proportions
+sr = simulate([MWUD(ρ, 10), DBCD(ρ, 2)], 60, 10_000)
+```
 
-## Dependencies
+### Visualization
 
-All dependencies are managed via Julia's built-in package manager:
+`Incertus.jl` defines plot *recipes* rather than its own `plot` function, so there is no
+name clash with `Plots`:
 
-| Package | Purpose |
-|---------|---------|
-| `Distributions` | Probability distributions for sequence generation |
-| `DataFrames` | Tabular output of simulation results |
-| `Plots` + `StatsPlots` | Visualization of balance/randomness profiles and ARP plots |
-| `ColorSchemes` | Plot aesthetics |
-| `Latexify` | LaTeX-formatted output of randomization sequences and summary tables |
-| `ProgressMeter` | Progress display for long Monte Carlo runs |
-| `Roots` | Root-finding for design parameter calibration |
-| `Statistics` + `StatsBase` | Summary statistics for simulation outputs |
-| `Match` | Pattern matching for procedure dispatch |
-| `Pipe` | Pipe operator for readable data processing chains |
+```julia
+using Plots, Incertus
 
----
+plot(calc_fi(sr))                                # one series per procedure
+plot(eval_arp(sr)[1])                            # unconditional allocation probabilities
 
-## R Interoperability
+# helpers for the series types that need reshaped data
+labels, M = as_matrix(calc_brt(sr))
+heatmap(M; yticks = (1:length(labels), labels), xlabel = "allocation step")
 
-Incertus.jl can be called from R via the `JuliaCall` package:
+using StatsPlots
+violin(long(calc_final_imb(sr))...; ylabel = "final imbalance")
+```
+
+## Randomization procedures
+
+All procedures are available for two-arm trials; the right-hand column indicates which
+also support multi-arm trials and unequal allocation.
+
+| | Procedure | Reference | Target allocation |
+|---|---|---|---|
+| `CRD` | Completely Randomized Design | — | any |
+| `PBD` | Permuted Block Design | — | any integer ratio |
+| `RAND` | Random Allocation Rule | Rosenberger & Lachin (2015) | any integer ratio |
+| `TBD` | Truncated Binomial Design | Blackwell & Hodges (1957) | 1:1 only |
+| `TMD` | Truncated Multinomial Design | Rukhin (2007) | any integer ratio |
+| `EBCD` | Efron's Biased Coin Design | Efron (1971) | 1:1 only |
+| `ABCD` | **Adjustable** Biased Coin Design | Baldi Antognini & Giovagnoli (2004) | 1:1 only |
+| `GBCD` | Generalized Biased Coin Design | Smith (1984) | 1:1 only |
+| `BBCD` | Bayesian Biased Coin Design | Ball, Smith & Verdinelli (1993) | 1:1 only |
+| `BSD` | Big Stick Design (MTI) | Soares & Wu (1983) | 1:1 only |
+| `BCDWIT` | Biased Coin Design With Imbalance Tolerance (MTI) | Chen (1999) | 1:1 only |
+| `EUD` | Ehrenfest Urn Design (MTI) | Chen (2000) | 1:1 only |
+| `BUD` | Block Urn Design | Zhao & Weng (2011) | any integer ratio |
+| `DLUD` | Drop-the-Loser Urn Design | Ivanova (2003) | any integer ratio |
+| `MWUD` | Mass Weighted Urn Design | Zhao (2015) | any, incl. irrational |
+| `DBCD` | Doubly-Adaptive Biased Coin Design | Hu & Zhang (2004) | any, incl. irrational |
+| `MaxEnt` | Maximum Entropy Constrained Balance Randomization | Klotz (1978); Ryeznik & Sverdlov (2018) | any, incl. irrational |
+
+*MTI* denotes a design enforcing a **M**aximum **T**olerated **I**mbalance: a hard bound on
+how far the running allocation may deviate from the target at any point.
+
+## Operating characteristics
+
+Each function accepts a single `SimulatedRandomization` (returning a `Vector`) or a vector
+of them (returning an `OperatingCharacteristic`, convertible with `DataFrame(oc)`).
+
+### Balance
+
+| Function | Quantity |
+|---|---|
+| `calc_final_imb` | distribution of the final imbalance across simulation runs |
+| `calc_expected_abs_imb` | `E|D(j)|`, or `E[d(j)]` for the multi-arm distance to target |
+| `calc_variance_of_imb` | `E[D²(j)]`, the second moment entering the loss |
+| `calc_expected_max_abs_imb` | `E{max₁≤ᵢ≤ⱼ |D(i)|}` |
+| `calc_cummean_loss` | cumulative average loss `L(j)` (Atkinson, 2002) |
+
+### Randomness
+
+| Function | Quantity |
+|---|---|
+| `calc_cummean_epcg(sr, "C")` | expected proportion of correct guesses, convergence strategy |
+| `calc_cummean_epcg(sr, "MP")` | expected proportion of correct guesses, maximum probability strategy |
+| `calc_cummean_pda` | expected proportion of deterministic assignments |
+| `calc_fi` | forcing index `FI(j)`, normalized to 0 for CRD and 1 for blocks of 2 |
+
+### Trade-off and the ARP property
+
+| Function | Quantity |
+|---|---|
+| `calc_brt` | balance–randomness trade-off `G(j)`, the distance to the origin in the (loss, forcing index) plane |
+| `brt_reference` | the `CRD` and `MaxEnt(1)` benchmarks used to normalize `G(j)` for multi-arm trials |
+| `eval_arp` | unconditional allocation probabilities `πⱼₖ`, for assessing the allocation ratio preserving property |
+| `max_arp_deviation` | the largest departure `max |πⱼₖ − ρₖ|` |
+
+## Reproducibility
+
+Every replication is driven by its own generator, seeded from the `seed` argument:
+
+```julia
+simulate(rnd, nsbj, nsim, 314159)     # seed is the fourth positional argument
+```
+
+Output is bit-for-bit reproducible **regardless of the number of threads** Julia was
+started with, and the global random number generator is never touched. Passing the same
+seed to different procedures gives them common random numbers, which sharpens comparisons.
+
+Replications run in parallel by default; start Julia with `-t auto` to use it. Pass
+`threaded = false` to force serial execution.
+
+## Calling from R
 
 ```r
 library(JuliaCall)
 julia_setup()
 julia_library("Incertus")
 
-# Generate a PBD sequence from R
-julia_eval('pbd(60, [1, 1, 1], block_size=6)')
+julia_eval('sr = simulate(PBD([1, 1], 2), 60, 1000);')
+julia_eval('assignments(sr)')
 ```
-
----
 
 ## Authors
 
 | Name | Affiliation |
 |------|-------------|
-| [Yevgen Ryeznik](https://github.com/yevgenryeznik) | Department of Mathematics, Uppsala University |
+| [Yevgen Ryeznik](https://github.com/yevgenryeznik) | Department of Pharmacy, Uppsala University |
 | Oleksandr Sverdlov | Early Development Analytics, Novartis Pharmaceuticals |
-
----
 
 ## License
 
 Released under the [GNU General Public License v3.0](LICENSE).
 
----
-
 ## Citation
-
-If you use Incertus.jl in your work, please cite:
 
 ```bibtex
 @misc{ryeznik2024incertus,

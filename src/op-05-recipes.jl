@@ -1,0 +1,120 @@
+#####
+##### Plot recipes
+#####
+#
+# `Incertus` deliberately does not define functions named `plot`, `heatmap` or `violin`.
+# Those names are exported by `Plots`/`StatsPlots`; defining and exporting its own meant
+# that `using Incertus, Plots` produced an export conflict and every unqualified `plot`
+# call in the user's session became an error.
+#
+# Instead the package defines plot *recipes* through `RecipesBase`, a dependency-free
+# package. `plot(oc)` and `plot(arp)` then work with the user's own `Plots`, with no name
+# collision and no dependency on the plotting stack.
+
+"""
+    long(oc::OperatingCharacteristic) -> (groups, values)
+
+Return an operating characteristic in long format: a vector of procedure labels and the
+matching vector of values.
+
+Useful for the `StatsPlots` series types that take grouped data, e.g. a violin plot of the
+distribution of the final imbalance:
+
+```julia-repl
+julia> using StatsPlots
+
+julia> violin(long(calc_final_imb(sr))...; ylabel = "final imbalance")
+```
+"""
+function long(oc::OperatingCharacteristic)
+    df = oc.data
+    labels = names(df)
+    n = DataFrames.nrow(df)
+    groups = Vector{String}(undef, n * length(labels))
+    values = Vector{Float64}(undef, n * length(labels))
+    idx = 1
+    for (i, name) in enumerate(labels)
+        col = df[!, i]
+        for j in 1:n
+            groups[idx] = name
+            values[idx] = col[j]
+            idx += 1
+        end
+    end
+    return groups, values
+end
+
+"""
+    as_matrix(oc::OperatingCharacteristic) -> (labels, values)
+
+Return the procedure labels and the `designs × steps` matrix of values.
+
+This is the orientation a heatmap of the balance–randomness trade-off expects:
+
+```julia-repl
+julia> using Plots
+
+julia> labels, M = as_matrix(calc_brt(sr));
+
+julia> heatmap(M; yticks = (1:length(labels), labels), xlabel = "allocation step")
+```
+"""
+function as_matrix(oc::OperatingCharacteristic)
+    df = oc.data
+    labels = names(df)
+    values = Matrix{Float64}(undef, length(labels), DataFrames.nrow(df))
+    for (i, name) in enumerate(labels)
+        values[i, :] = df[!, i]
+    end
+    return labels, values
+end
+
+RecipesBase.@recipe function f(oc::OperatingCharacteristic)
+    df = oc.data
+    steps = 1:DataFrames.nrow(df)
+    labels = names(df)
+
+    legend --> :outerright
+    xguide --> oc.xname
+    yguide --> oc.name
+    xlims --> (0, length(steps) + 2)
+
+    for (i, name) in enumerate(labels)
+        RecipesBase.@series begin
+            seriestype --> :path
+            label --> name
+            steps, df[!, i]
+        end
+    end
+end
+
+RecipesBase.@recipe function f(arp::ARP)
+    prb = arp.expected_prb
+    n, K = size(prb)
+    steps = 1:n
+
+    legend --> :outerright
+    xguide --> "allocation step"
+    yguide --> "unconditional allocation probability"
+    title --> arp.label
+    ylims --> (0.0, 1.0)
+    xlims --> (0, n + 2)
+
+    for k in 1:K
+        RecipesBase.@series begin
+            seriestype --> :path
+            label --> "pi_$(k)"
+            steps, prb[:, k]
+        end
+    end
+
+    for k in 1:K
+        RecipesBase.@series begin
+            seriestype --> :hline
+            linestyle --> :dash
+            linecolor --> :black
+            label --> (k == 1 ? "rho_k" : "")
+            [arp.ρ[k]]
+        end
+    end
+end

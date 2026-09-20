@@ -1,11 +1,19 @@
-"""A data structure to deal with _**A**_llocation _**R**_atio _**P**_reserving (_**ARP**_) property.
+"""
+    ARP
 
-It has the following fields:
+Assessment of the *allocation ratio preserving* (ARP) property of a randomization
+procedure.
 
-- `label::String`: a label for a randomization procedure that has been simulated.
-- `ρ::Vector{Float64}`: a vector of target allocation proportions.
-- `expected_prb::Matrix{Float64}`: _expected values_ of ``P_k(j)`` evaluated via simulations.
+A procedure is ARP when its *unconditional* allocation probabilities equal the target
+allocation proportions at every allocation step, ``\\pi_{jk} = E[\\phi_{jk}] = \\rho_k``.
+Departures from ``\\rho_k``, and fluctuations in ``\\pi_{jk}`` as ``j`` increases, indicate
+that the procedure lacks the property. `DBCD` and `MaxEnt` are known not to be ARP.
 
+# Fields
+- `label`: the simulated procedure.
+- `ρ`: target allocation proportions.
+- `expected_prb`: the ``n \\times K`` matrix of unconditional allocation probabilities
+  ``\\pi_{jk}`` estimated by simulation.
 """
 struct ARP
     label::String
@@ -13,61 +21,50 @@ struct ARP
     expected_prb::Matrix{Float64}
 end
 
-
 function Base.show(io::IO, arp::ARP)
-    lbl = arp.label
-    ρstr = join([@sprintf("%4.2f", arp.ρ[i]) for i in eachindex(arp.ρ)], ", ")
-    prb = arp.expected_prb
-
-    println("Evaluating ARP property for $lbl")
-    println("--------------------------------------------------------")
-    println("target allocation proportions: (" * ρstr * ")")
-    println("unconditional allocation probabilities:")
-    display(prb)
-
+    print(io, "ARP($(arp.label), $(size(arp.expected_prb, 1))×$(size(arp.expected_prb, 2)))")
     return nothing
 end
 
-"""Function evaluates allocation ratio preserving (ARP) property, i.e., calculates _unconditional allocation probabilities_. A procedure has an ARP property if
+function Base.show(io::IO, mime::MIME"text/plain", arp::ARP)
+    ρstr = join([@sprintf("%4.2f", x) for x in arp.ρ], ", ")
+    println(io, "Allocation ratio preserving (ARP) property for ", arp.label)
+    println(io, "  target allocation proportions: (", ρstr, ")")
+    println(io, "  unconditional allocation probabilities:")
+    # Write to `io`, not to the default display: the previous implementation used
+    # `display`, so the output could not be captured by `sprint`, by a logger, or by
+    # Documenter.
+    show(io, mime, arp.expected_prb)
+    return nothing
+end
 
-# Call
-`eval_arp(sr)`
+"""
+    max_arp_deviation(arp) -> Float64
 
-# Arguments
-- `sr::SimulatedRandomization`: an instance of `SimulatedRandomization`, an object, representing simulation output.
+The largest absolute deviation ``\\max_{j,k} |\\pi_{jk} - \\rho_k|`` between the
+unconditional allocation probabilities and the target proportions --- a single number
+summarising how far a procedure departs from the ARP property.
+"""
+function max_arp_deviation(arp::ARP)
+    dev = 0.0
+    @inbounds for k in axes(arp.expected_prb, 2), j in axes(arp.expected_prb, 1)
+        dev = max(dev, abs(arp.expected_prb[j, k] - arp.ρ[k]))
+    end
+    return dev
+end
 
-# Result
-- An instance of  `ARP` type, summarizing the _expected values_ of ``P_k(j)`` via simulations.
+"""
+    eval_arp(sr)
+
+Evaluate the allocation ratio preserving (ARP) property by estimating the unconditional
+allocation probabilities ``\\pi_{jk} = E[\\phi_{jk}]`` from the simulation output.
+
+Returns an [`ARP`](@ref), or a `Vector{ARP}` for a vector of simulated procedures.
 """
 function eval_arp(sr::SimulatedRandomization)
-    # extracting a label of the simulated randomization 
-    label = sr.label
-
-    # extracting target allocation of the simulated randomization 
-    target = sr.target
-    ρ = target ./ sum(target) # converting to target allocation proportions
-
-    # extracting simulated allocation probabilities
-    prb = sr.prb
-
-    # taking the mean
-    expected_prb = mean(prb, dims = 3)[:, :, 1]
-
-    return ARP(label, ρ, expected_prb)
+    ρ = target_proportions(sr.target)
+    expected_prb = dropdims(Statistics.mean(sr.prb; dims = 3); dims = 3)
+    return ARP(sr.label, ρ, expected_prb)
 end
 
-
-"""Function evaluates allocation ratio preserving (ARP) property, i.e., calculates _unconditional allocation probabilities_. 
-
-# Call
-`eval_arp(sr)`
-
-# Arguments
-- `sr::Vector{SimulatedRandomization}`: a vector of instances of `SimulatedRandomization`, representing simulation output.
-
-# Result
-- A `Vector{ARP}` object -- a vector of instances of `ARP`, each summarizing _expected values_ of ``P_k(j)`` via simulations.
-"""
-function eval_arp(sr::Vector{SimulatedRandomization})
-    return [eval_arp(item) for item in sr]
-end
+eval_arp(sr::AbstractVector{<:SimulatedRandomization}) = [eval_arp(item) for item in sr]
