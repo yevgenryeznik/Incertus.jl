@@ -5,7 +5,8 @@ Efron's Biased Coin Design (**EBCD**), Efron (1971).
 
 `EBCD(p)` initializes Efron's biased coin design with coin bias probability `p ∈ [0.5, 1]`,
 targeting `1:1` allocation: the under-represented arm is favoured with probability `p`.
-`p = 0.5` reduces to complete randomization.
+`p = 0.5` reduces to complete randomization. (The preprint states `p ∈ (0.5, 1]`; the
+degenerate endpoint is admitted here because it is well defined and useful as a baseline.)
 
 # Examples
 ```jldoctest

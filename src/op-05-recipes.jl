@@ -78,11 +78,15 @@ end
 # which Julia loads automatically once `Plots` and `StatsPlots` are available; that keeps
 # the plotting stack out of this package's dependencies.
 
-function _plots_required(name::AbstractString)
-    error(
-        "`$name` needs the plotting extension. Run `using Plots, StatsPlots` first " *
-        "(they are weak dependencies, so `Incertus` does not install them for you).",
-    )
+function _plots_fallback(f::Function, name::AbstractString, args)
+    if Base.get_extension(@__MODULE__, :IncertusPlotsExt) === nothing
+        error(
+            "`$name` needs the plotting extension. Run `using Plots, StatsPlots` first " *
+            "(they are weak dependencies, so `Incertus` does not install them for you).",
+        )
+    end
+    # The extension is loaded, so this is an ordinary argument-type error.
+    throw(MethodError(f, args))
 end
 
 """
@@ -101,7 +105,8 @@ sr = simulate([CRD(), PBD(1), BSD(3)], 40, 10_000)
 imbalance_violin(calc_final_imb(sr))
 ```
 """
-imbalance_violin(args...; kwargs...) = _plots_required("imbalance_violin")
+imbalance_violin(args...; kwargs...) =
+    _plots_fallback(imbalance_violin, "imbalance_violin", args)
 
 """
     brt_heatmap(oc::OperatingCharacteristic; kwargs...)
@@ -119,7 +124,7 @@ sr = simulate([CRD(), PBD(1), BSD(3)], 40, 10_000)
 brt_heatmap(calc_brt(sr))
 ```
 """
-brt_heatmap(args...; kwargs...) = _plots_required("brt_heatmap")
+brt_heatmap(args...; kwargs...) = _plots_fallback(brt_heatmap, "brt_heatmap", args)
 
 RecipesBase.@recipe function f(oc::OperatingCharacteristic)
     df = oc.data

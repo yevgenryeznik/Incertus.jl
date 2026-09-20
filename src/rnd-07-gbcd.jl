@@ -3,9 +3,9 @@
 
 Generalized Biased Coin Design (**GBCD**), Smith (1984).
 
-`GBCD(γ)` initializes the generalized biased coin design with parameter `γ > 0`, targeting
-`1:1` allocation. Larger `γ` yields a more balanced, less random procedure; the limit
-`γ → 0` corresponds to complete randomization.
+`GBCD(γ)` initializes the generalized biased coin design with parameter `γ ≥ 0`, targeting
+`1:1` allocation. Larger `γ` yields a more balanced, less random procedure; `γ = 0`
+reduces to complete randomization.
 
 # Examples
 ```jldoctest
@@ -22,7 +22,9 @@ end
 
 function GBCD(target::AbstractVector{<:Real}, parameter::Real)
     _check_target(target, "GBCD"; two_arm = true, equal = true, integer = true)
-    _check_positive(parameter, "γ", "GBCD")
+    if parameter < 0
+        _argerr("GBCD: the parameter `γ` must be non-negative; got $parameter.")
+    end
     w = simplify(target)
     return GBCD{typeof(parameter)}(w, parameter)
 end

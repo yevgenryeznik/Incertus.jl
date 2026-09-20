@@ -205,6 +205,12 @@ proportions.
     The factor of 4 is required by the stated normalization but is absent from the formula
     printed in the accompanying preprint (arXiv:2407.14248, §2.1.2). The implementation
     here is the normalized quantity.
+
+!!! warning "Scale"
+    Only the two-arm equal-allocation form is normalized to `[0, 1]`. The general form
+    (preprint eq. 11) is an unnormalized expected distance, so forcing indices are
+    comparable across procedures for a given trial but not across the two cases. This is
+    why [`calc_brt`](@ref) rescales it against the `MaxEnt(1)` benchmark.
 """
 function calc_fi(sr::SimulatedRandomization)
     n, K, S = size(sr.prb)

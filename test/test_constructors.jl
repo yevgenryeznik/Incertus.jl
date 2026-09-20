@@ -15,7 +15,7 @@
         @test_throws ArgumentError EBCD(0.4)               # p < 0.5
         @test_throws ArgumentError EBCD(1.1)               # p > 1
         @test_throws ArgumentError ABCD(-1)                # a < 0
-        @test_throws ArgumentError GBCD(0)                 # gamma must be positive
+        @test_throws ArgumentError GBCD(-1)                # gamma < 0
         @test_throws ArgumentError BSD(0)                  # degenerate: assigns everyone to arm 2
         @test_throws ArgumentError BSD(-1)
         @test_throws ArgumentError BCDWIT(2 // 3, 0)

@@ -1,5 +1,9 @@
 # Incertus.jl
 
+```@docs
+Incertus
+```
+
 The package `Incertus.jl` implements several _restricted randomization_ procedures for _two-_ and _multi-arm_ clinical trials, targeting _equal_ or _unequal allocation_. 
 
 ```@contents

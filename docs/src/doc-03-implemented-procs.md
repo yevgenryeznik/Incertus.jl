@@ -187,7 +187,7 @@ A generalization of Efron’s BCD. At the ``j^\text{th}`` allocation step, given
 ```math
 \phi_j = \left\{\begin{array}{rl}
 0.5, & j = 1 \\
-\frac{N_2^\gamma}{N_1^\gamma+N_2^\gamma}, & j = 1, \ldots, n.
+\frac{N_2^\gamma}{N_1^\gamma+N_2^\gamma}, & j = 2, \ldots, n.
 \end{array}\right. 
 ```
 
