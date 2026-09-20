@@ -17,6 +17,8 @@ BUD(2): restricted randomization procedure, targeting 1:2:3 allocation in 3-arm 
 struct BUD{T<:Integer} <: RestrictedRandomization
     target::Vector{T}
     parameter::Int
+
+    BUD{T}(target::Vector{T}, parameter::Int) where {T<:Integer} = new{T}(target, parameter)
 end
 
 function BUD(target::AbstractVector{<:Real}, parameter::Integer)

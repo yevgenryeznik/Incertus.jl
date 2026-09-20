@@ -25,6 +25,8 @@ DBCD(2): restricted randomization procedure, targeting 1:2:3 allocation in 3-arm
 struct DBCD{S<:Real,T<:Real} <: RestrictedRandomization
     target::Vector{S}
     parameter::T
+
+    DBCD{S,T}(target::Vector{S}, parameter::T) where {S<:Real,T<:Real} = new{S,T}(target, parameter)
 end
 
 function DBCD(target::AbstractVector{<:Real}, parameter::Real)

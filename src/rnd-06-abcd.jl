@@ -20,6 +20,8 @@ ABCD(2): restricted randomization procedure, targeting 1:1 allocation in 2-arm t
 struct ABCD{T<:Real} <: RestrictedRandomization
     target::Vector{Int}
     parameter::T
+
+    ABCD{T}(target::Vector{Int}, parameter::T) where {T<:Real} = new{T}(target, parameter)
 end
 
 function ABCD(target::AbstractVector{<:Real}, parameter::Real)

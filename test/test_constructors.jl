@@ -1,5 +1,3 @@
-include("testutils.jl")
-
 @testset "constructor validation" begin
     @testset "target allocation" begin
         @test_throws ArgumentError CRD(Int[])

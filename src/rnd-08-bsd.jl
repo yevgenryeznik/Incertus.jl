@@ -16,15 +16,14 @@ BSD(3): restricted randomization procedure, targeting 1:1 allocation in 2-arm tr
 struct BSD <: RestrictedRandomization
     target::Vector{Int}
     parameter::Int
-end
 
-function BSD(target::AbstractVector{<:Real}, parameter::Integer)
-    _check_target(target, "BSD"; two_arm = true, equal = true, integer = true)
-    # `mti` must be strictly positive: with `mti = 0` the design degenerates to assigning
-    # every subject to the second arm.
-    _check_positive(parameter, "mti", "BSD")
-    w = simplify(target)
-    return BSD(w, Int(parameter))
+    function BSD(target::AbstractVector{<:Real}, parameter::Integer)
+        _check_target(target, "BSD"; two_arm = true, equal = true, integer = true)
+        # `mti` must be strictly positive: with `mti = 0` the design degenerates to
+        # assigning every subject to the second arm.
+        _check_positive(parameter, "mti", "BSD")
+        return new(simplify(target), Int(parameter))
+    end
 end
 BSD(parameter::Integer) = BSD([1, 1], parameter)
 

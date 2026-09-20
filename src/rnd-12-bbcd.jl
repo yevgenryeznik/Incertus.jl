@@ -20,6 +20,8 @@ BBCD(0.5): restricted randomization procedure, targeting 1:1 allocation in 2-arm
 struct BBCD{T<:Real} <: RestrictedRandomization
     target::Vector{Int}
     parameter::T
+
+    BBCD{T}(target::Vector{Int}, parameter::T) where {T<:Real} = new{T}(target, parameter)
 end
 
 function BBCD(target::AbstractVector{<:Real}, parameter::Real)

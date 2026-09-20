@@ -19,6 +19,8 @@ CRD: complete randomization procedure, targeting 1:2:3 allocation in 3-arm trial
 """
 struct CRD{S<:Real} <: CompleteRandomization
     target::Vector{S}
+
+    CRD{S}(target::Vector{S}) where {S<:Real} = new{S}(target)
 end
 
 function CRD(target::AbstractVector{<:Real})

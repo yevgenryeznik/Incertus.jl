@@ -4,6 +4,8 @@ using Random
 using Statistics
 using Test
 
+include("testutils.jl")
+
 @testset "Incertus.jl" begin
     include("test_constructors.jl")
     include("test_probabilities.jl")

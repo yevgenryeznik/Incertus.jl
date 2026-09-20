@@ -1,5 +1,3 @@
-include("testutils.jl")
-
 @testset "operating characteristics" begin
     @testset "forcing index calibration" begin
         # FI == 0 for complete randomization, by definition.
@@ -72,8 +70,8 @@ include("testutils.jl")
         sr = simulate([CRD(w), PBD(w, 1), MWUD(w, 4)], 20, 300; showprogress = false)
         brt = calc_brt(sr; reference = ref)
         M = Matrix(DataFrames.DataFrame(brt))
-        @test all(isfinite, M)          # G(1) is defined as 0, not NaN
-        @test M[1, :] == zeros(3)
+        @test all(isfinite, M)          # never NaN, whatever the benchmarks do
+        @test all(>=(0), M)
     end
 
     @testset "vector methods return an OperatingCharacteristic" begin

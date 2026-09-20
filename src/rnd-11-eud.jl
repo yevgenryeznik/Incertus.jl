@@ -16,13 +16,12 @@ EUD(3): restricted randomization procedure, targeting 1:1 allocation in 2-arm tr
 struct EUD <: RestrictedRandomization
     target::Vector{Int}
     parameter::Int
-end
 
-function EUD(target::AbstractVector{<:Real}, parameter::Integer)
-    _check_target(target, "EUD"; two_arm = true, equal = true, integer = true)
-    _check_positive(parameter, "mti", "EUD")
-    w = simplify(target)
-    return EUD(w, Int(parameter))
+    function EUD(target::AbstractVector{<:Real}, parameter::Integer)
+        _check_target(target, "EUD"; two_arm = true, equal = true, integer = true)
+        _check_positive(parameter, "mti", "EUD")
+        return new(simplify(target), Int(parameter))
+    end
 end
 EUD(parameter::Integer) = EUD([1, 1], parameter)
 

@@ -30,6 +30,8 @@ MaxEnt(0.5): restricted randomization procedure, targeting 1:2:3 allocation in 3
 struct MaxEnt{S<:Real,T<:Real} <: RestrictedRandomization
     target::Vector{S}
     parameter::T
+
+    MaxEnt{S,T}(target::Vector{S}, parameter::T) where {S<:Real,T<:Real} = new{S,T}(target, parameter)
 end
 
 function MaxEnt(target::AbstractVector{<:Real}, parameter::Real)

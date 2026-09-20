@@ -1,5 +1,3 @@
-include("testutils.jl")
-
 # The single highest-value property in the suite: at every allocation step of every
 # simulated trial the allocation probabilities must form a valid probability vector.
 # This catches the invalid-probability failures in RAND and TMD, the all-zero vector at

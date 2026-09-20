@@ -1,5 +1,3 @@
-include("testutils.jl")
-
 cumulative_numbers(sr, s) = cumsum(Int.(view(sr.trt, :, :, s)); dims = 1)
 
 @testset "structural guarantees of the designs" begin

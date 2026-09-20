@@ -49,7 +49,7 @@ _is_maxent_one(sr::SimulatedRandomization) = sr.rnd isa MaxEnt && sr.rnd.paramet
     _normalize(value, lo, hi) -> Vector{Float64}
 
 Map `value` onto the 0–1 scale defined by the benchmark curves `lo` and `hi`, guarding the
-first allocation step where all designs coincide and the denominator vanishes.
+steps at which the benchmarks coincide and the denominator vanishes.
 """
 function _normalize(
     value::AbstractVector{<:Real},
@@ -82,9 +82,8 @@ common scale and are used directly. Otherwise both are normalized against the `C
 `reference` to reuse them across calls.
 
 !!! note
-    `G(1)` is defined to be 0: at the first allocation step every design has identical loss
-    and forcing index, so the normalization is degenerate there. The previous
-    implementation returned `NaN`.
+    Where the two benchmark curves coincide the normalization is degenerate; those steps
+    are reported as 0 rather than `NaN`, so the returned curve is always finite.
 """
 function calc_brt(
     sr::SimulatedRandomization;

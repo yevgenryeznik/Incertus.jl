@@ -18,6 +18,8 @@ struct BCDWIT{T<:Real} <: RestrictedRandomization
     target::Vector{Int}
     parameter1::T
     parameter2::Int
+
+    BCDWIT{T}(target::Vector{Int}, parameter1::T, parameter2::Int) where {T<:Real} = new{T}(target, parameter1, parameter2)
 end
 
 function BCDWIT(target::AbstractVector{<:Real}, parameter1::Real, parameter2::Integer)

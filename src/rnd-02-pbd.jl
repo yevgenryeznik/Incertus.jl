@@ -17,6 +17,8 @@ PBD(2): restricted randomization procedure, targeting 1:1 allocation in 2-arm tr
 struct PBD{T<:Integer} <: RestrictedRandomization
     target::Vector{T}
     parameter::Int
+
+    PBD{T}(target::Vector{T}, parameter::Int) where {T<:Integer} = new{T}(target, parameter)
 end
 
 function PBD(target::AbstractVector{<:Real}, parameter::Integer)

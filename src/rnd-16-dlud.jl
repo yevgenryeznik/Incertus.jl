@@ -24,6 +24,8 @@ DLUD(2): restricted randomization procedure, targeting 1:2:3:4 allocation in 4-a
 struct DLUD{T<:Real} <: RestrictedRandomization
     target::Vector{Int}
     parameter::T
+
+    DLUD{T}(target::Vector{Int}, parameter::T) where {T<:Real} = new{T}(target, parameter)
 end
 
 function DLUD(target::AbstractVector{<:Real}, parameter::Real)

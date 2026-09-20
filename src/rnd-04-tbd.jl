@@ -19,6 +19,8 @@ TBD(20): restricted randomization procedure, targeting 1:1 allocation in 2-arm t
 struct TBD{T<:Real} <: RestrictedRandomization
     target::Vector{T}
     parameter::Int
+
+    TBD{T}(target::Vector{T}, parameter::Int) where {T<:Real} = new{T}(target, parameter)
 end
 
 function TBD(target::AbstractVector{<:Real}, parameter::Integer)

@@ -20,6 +20,8 @@ RAND(12): restricted randomization procedure, targeting 1:2 allocation in 2-arm 
 struct RAND{T<:Integer} <: RestrictedRandomization
     target::Vector{T}
     parameter::Int
+
+    RAND{T}(target::Vector{T}, parameter::Int) where {T<:Integer} = new{T}(target, parameter)
 end
 
 function RAND(target::AbstractVector{<:Real}, parameter::Integer)

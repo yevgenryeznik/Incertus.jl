@@ -16,6 +16,8 @@ EBCD(2/3): restricted randomization procedure, targeting 1:1 allocation in 2-arm
 struct EBCD{T<:Real} <: RestrictedRandomization
     target::Vector{Int}
     parameter::T
+
+    EBCD{T}(target::Vector{Int}, parameter::T) where {T<:Real} = new{T}(target, parameter)
 end
 
 function EBCD(target::AbstractVector{<:Real}, parameter::Real)

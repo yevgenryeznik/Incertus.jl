@@ -21,6 +21,8 @@ TMD(12): restricted randomization procedure, targeting 1:2:3 allocation in 3-arm
 struct TMD{T<:Integer} <: RestrictedRandomization
     target::Vector{T}
     parameter::Int
+
+    TMD{T}(target::Vector{T}, parameter::Int) where {T<:Integer} = new{T}(target, parameter)
 end
 
 function TMD(target::AbstractVector{<:Real}, parameter::Integer)

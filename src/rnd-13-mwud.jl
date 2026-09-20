@@ -18,6 +18,8 @@ MWUD(4): restricted randomization procedure, targeting 0.4:0.35:0.25 allocation 
 struct MWUD{S<:Real,T<:Real} <: RestrictedRandomization
     target::Vector{S}
     parameter::T
+
+    MWUD{S,T}(target::Vector{S}, parameter::T) where {S<:Real,T<:Real} = new{S,T}(target, parameter)
 end
 
 function MWUD(target::AbstractVector{<:Real}, parameter::Real)
