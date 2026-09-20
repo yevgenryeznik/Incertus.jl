@@ -114,6 +114,28 @@ automatically once `Plots` and `StatsPlots` are present, so neither is a depende
 `Incertus.jl`. `long` and `as_matrix` expose the reshaped data if you would rather build
 the series yourself.
 
+Series carry marker shapes so designs stay distinguishable where curves overlap, or when a
+figure is printed in black and white. Markers are subsampled to about twelve per series —
+one per allocation step becomes a solid band on a trial of any realistic size — and pass
+`markersize` (a number, or one value per point) to change that.
+
+#### Migrating from the pre-release version
+
+`Incertus.jl` used to export its own `plot`, `violin` and `heatmap`, which is what made
+`using Incertus, Plots` ambiguous. Code written against them keeps working once `Plots`
+and `StatsPlots` are loaded:
+
+| Pre-release | Now | Status |
+|---|---|---|
+| `plot(op)` | `plot(op)` | unchanged — handled by a recipe |
+| `plot(arp)` for one procedure, or a vector of them | same | unchanged |
+| `violin(final_imb)` | `imbalance_violin(final_imb)` | old form works, warns once |
+| `heatmap(brt)` | `brt_heatmap(brt)` | old form works, warns once |
+
+The operating-characteristic functions now return an `OperatingCharacteristic` rather than
+a `DataFrame`. It indexes the same way (`oc[:, "CRD"]`); call `DataFrame(oc)` when you need
+the frame itself.
+
 ## Randomization procedures
 
 All procedures are available for two-arm trials; the right-hand column indicates which

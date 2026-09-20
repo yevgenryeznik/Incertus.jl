@@ -59,6 +59,9 @@ GitHub; the changes below are relative to that unreleased code.
   series that need reshaped data are named functions, `imbalance_violin` and
   `brt_heatmap`, supplied by a package extension that loads automatically when `Plots`
   and `StatsPlots` are present; `long` and `as_matrix` expose the reshaped data directly.
+  For continuity, `violin(oc)` and `heatmap(oc)` still work while those packages are
+  loaded, emitting a deprecation warning and forwarding to the new names; `plot(oc)`,
+  `plot(arp)` and `plot(::Vector{ARP})` are unchanged.
 - **Operating characteristics return an `OperatingCharacteristic`** rather than a
   `DataFrame`, which is what makes the recipes possible without type piracy. Convert with
   `DataFrame(oc)` or index it directly. `DataFrame` is no longer re-exported.

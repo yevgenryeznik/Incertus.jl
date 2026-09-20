@@ -76,3 +76,20 @@ as_matrix
 groups, values = long(calc_final_imb(sr))
 labels, M = as_matrix(calc_brt(sr))
 ```
+
+## Migrating from the pre-release version
+
+The package used to export its own `plot`, `violin` and `heatmap`. Those exports are gone —
+they collided with `Plots` and `StatsPlots` — but code written against them still works once
+those packages are loaded.
+
+| Pre-release | Now | Status |
+|---|---|---|
+| `plot(op)` | `plot(op)` | unchanged, handled by a recipe |
+| `plot(arp)`, including a vector of them | same | unchanged |
+| `violin(final_imb)` | [`imbalance_violin`](@ref) | old form works and warns once |
+| `heatmap(brt)` | [`brt_heatmap`](@ref) | old form works and warns once |
+
+The deprecated forms are methods on *your* `violin` and `heatmap` for `Incertus`'s own
+types, so they exist only while `Plots` and `StatsPlots` are loaded and cannot clash with
+anything else.
