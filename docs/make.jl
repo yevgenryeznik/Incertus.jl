@@ -8,10 +8,10 @@ makedocs(
     authors = "Yevgen Ryeznik and Oleksandr Sverdlov",
     modules = [Incertus],
     checkdocs = :exports,
-    # Broken cross-references and failing doctests fail the build. `:missing_docs` is
-    # tolerated for now so that adding an export does not break CI before its page entry
-    # lands; tighten this to `warnonly = false` once the API has settled.
-    warnonly = [:missing_docs],
+    # Strict: any Documenter warning fails the build. All 47 exported symbols appear in
+    # a `@docs` block, and the local build is warning-free, so this holds today; if you
+    # add an export, add its documentation entry in the same commit.
+    warnonly = false,
     format = Documenter.HTML(
         prettyurls = get(ENV, "CI", nothing) == "true",
         canonical = "https://yevgenryeznik.github.io/Incertus.jl/stable/",
