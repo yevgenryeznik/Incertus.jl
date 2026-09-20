@@ -126,20 +126,81 @@ brt_heatmap(calc_brt(sr))
 """
 brt_heatmap(args...; kwargs...) = _plots_fallback(brt_heatmap, "brt_heatmap", args)
 
+"""
+Marker shapes cycled across series so that procedures stay distinguishable when the plot
+is printed in black and white, or when two designs have similar curves.
+"""
+const MARKER_SHAPES = [
+    :circle,
+    :rect,
+    :utriangle,
+    :diamond,
+    :star5,
+    :dtriangle,
+    :hexagon,
+    :cross,
+    :star4,
+    :pentagon,
+]
+
+_marker_shape(i::Integer) = MARKER_SHAPES[mod1(i, length(MARKER_SHAPES))]
+
+const _SUBSCRIPT_DIGITS = ('₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉')
+
+"""
+    _subscript(k) -> String
+
+Render a non-negative integer with Unicode subscript digits, so series can be labelled
+`π₁`, `π₂`, … without a LaTeX rendering dependency.
+"""
+_subscript(k::Integer) = join(_SUBSCRIPT_DIGITS[d-'0'+1] for d in string(k))
+
+"""
+    _marker_sizes(n, nseries, i; target = 12, markersize = 5)
+
+Per-point marker sizes that draw roughly `target` markers on a series of `n` points,
+suppressing the rest by giving them size zero.
+
+Drawing a marker at every allocation step is unreadable once a trial has more than a few
+dozen subjects: the markers merge into a band and hide the curve they are meant to
+identify. Subsampling keeps the shape legible at any trial size. Successive series are
+offset from one another so their markers interleave rather than overlap.
+
+The first point always carries a marker, so the legend entry shows the shape.
+"""
+function _marker_sizes(
+    n::Integer,
+    nseries::Integer,
+    i::Integer;
+    target::Integer = 12,
+    markersize::Real = 5,
+)
+    ms = Float64(markersize)
+    n <= target && return fill(ms, n)
+
+    stride = max(1, cld(n, target))
+    offset = mod(round(Int, (i - 1) * stride / max(nseries, 1)), stride)
+    return [(j == 1 || (j - 1) % stride == offset) ? ms : 0.0 for j in 1:n]
+end
+
 RecipesBase.@recipe function f(oc::OperatingCharacteristic)
     df = oc.data
-    steps = 1:DataFrames.nrow(df)
+    n = DataFrames.nrow(df)
+    steps = 1:n
     labels = names(df)
 
     legend --> :outerright
     xguide --> oc.xname
     yguide --> oc.name
-    xlims --> (0, length(steps) + 2)
+    xlims --> (0, n + 2)
 
     for (i, name) in enumerate(labels)
         RecipesBase.@series begin
             seriestype --> :path
             label --> name
+            markershape --> _marker_shape(i)
+            markersize --> _marker_sizes(n, length(labels), i)
+            markerstrokewidth --> 0.5
             steps, df[!, i]
         end
     end
@@ -160,7 +221,10 @@ RecipesBase.@recipe function f(arp::ARP)
     for k in 1:K
         RecipesBase.@series begin
             seriestype --> :path
-            label --> "pi_$(k)"
+            label --> "π$(_subscript(k))"
+            markershape --> _marker_shape(k)
+            markersize --> _marker_sizes(n, K, k)
+            markerstrokewidth --> 0.5
             steps, prb[:, k]
         end
     end
@@ -170,7 +234,7 @@ RecipesBase.@recipe function f(arp::ARP)
             seriestype --> :hline
             linestyle --> :dash
             linecolor --> :black
-            label --> (k == 1 ? "rho_k" : "")
+            label --> (k == 1 ? "ρₖ" : "")
             [arp.ρ[k]]
         end
     end

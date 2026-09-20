@@ -88,6 +88,10 @@ GitHub; the changes below are relative to that unreleased code.
   reuse them.
 - `max_arp_deviation` summarises a procedure's departure from the ARP property.
 - `long` and `as_matrix` reshape an operating characteristic for violin and heatmap series.
+- Plot recipes draw marker shapes, cycling through ten of them so procedures stay
+  distinguishable when curves overlap or the figure is printed in black and white. Markers
+  are subsampled to roughly twelve per series and offset between series, because a marker
+  at every allocation step merges into a solid band on a trial of any realistic size.
 - A test suite: constructor validation, the probability-vector invariant across every
   procedure, the MTI and exact-balance guarantees, the ARP property, metric calibration
   (FI ≡ 0 for CRD, FI = 1 for blocks of two), reproducibility, and `Aqua`.

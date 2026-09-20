@@ -95,6 +95,33 @@
     end
 end
 
+@testset "marker subsampling" begin
+    # Markers must stay legible at any trial size: a marker on every allocation step
+    # merges into a band once the trial has more than a few dozen subjects.
+    @test Incertus._marker_sizes(8, 3, 1) == fill(5.0, 8)          # few points: mark all
+    for n in (40, 200, 1000), nseries in (1, 4, 7), i in 1:nseries
+        ms = Incertus._marker_sizes(n, nseries, i)
+        @test length(ms) == n
+        @test ms[1] > 0                                            # legend shows the shape
+        @test all(x -> x == 0.0 || x == 5.0, ms)
+        drawn = count(>(0), ms)
+        @test 8 <= drawn <= 26                                     # ~12 markers per series
+    end
+    # successive series interleave rather than overlap
+    a = Incertus._marker_sizes(200, 4, 1)
+    b = Incertus._marker_sizes(200, 4, 2)
+    @test findall(>(0), a) != findall(>(0), b)
+    # subscripted series labels need no LaTeX dependency
+    @test Incertus._subscript(1) == "₁"
+    @test Incertus._subscript(12) == "₁₂"
+    @test Incertus._subscript(0) == "₀"
+
+    # shapes cycle and are distinct within one cycle
+    shapes = [Incertus._marker_shape(i) for i in 1:10]
+    @test length(unique(shapes)) == 10
+    @test Incertus._marker_shape(11) == Incertus._marker_shape(1)
+end
+
 @testset "plotting API" begin
     sr = simulate([CRD(), PBD(2)], 12, 50; showprogress = false)
     final_imb = calc_final_imb(sr)
