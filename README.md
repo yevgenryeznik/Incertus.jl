@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/yevgenryeznik/Incertus.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/yevgenryeznik/Incertus.jl/actions/workflows/CI.yml)
 [![Docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://yevgenryeznik.github.io/Incertus.jl/stable/)
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 A Julia package for simulating restricted randomization procedures in **two- and multi-arm
 clinical trials** targeting **equal or unequal allocation**. `Incertus.jl` generates
@@ -203,7 +203,11 @@ julia_eval('assignments(sr)')
 
 ## License
 
-Released under the [GNU General Public License v3.0](LICENSE).
+Released under the [MIT License](LICENSE).
+
+MIT was chosen deliberately: the package is intended to be usable as a validation tool
+inside regulated clinical-trial workflows, including proprietary internal tooling, which a
+copyleft licence would obstruct.
 
 ## Citation
 

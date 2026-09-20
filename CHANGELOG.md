@@ -70,6 +70,13 @@ GitHub; the changes below are relative to that unreleased code.
 - `calc_variance_of_imb` documents that it returns the second moment, which equals the
   variance only when `E[D(j)] = 0`.
 
+### Licence
+
+- **Relicensed from GPL-3.0 to MIT.** The package is intended to be usable as an
+  independent validation tool for randomization methods, including inside proprietary
+  trial-design tooling at sponsors and CROs; a copyleft licence prevented that. All code in
+  the repository was authored by Yevgen Ryeznik, so no third-party consent was required.
+
 ### Added
 
 - `assignments(sr; run)` returns a randomization sequence as arm indices, instead of
