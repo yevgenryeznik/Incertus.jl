@@ -42,9 +42,27 @@ plot(arp[1])
 plot([plot(a) for a in arp]...; layout = (2, 2), size = (1200, 800))
 ```
 
-## Series types that need reshaped data
+## Violin and heatmap
 
-Violin and heatmap series take their data in a different shape. Two helpers provide it.
+Two series types need their data reshaped, so they are provided as named functions by a
+package extension that loads automatically once `Plots` and `StatsPlots` are present.
+
+```@docs
+imbalance_violin
+```
+
+```@docs
+brt_heatmap
+```
+
+```julia
+using Plots, StatsPlots, Incertus
+
+imbalance_violin(calc_final_imb(sr))
+brt_heatmap(calc_brt(sr))
+```
+
+If you would rather build the series yourself, these helpers expose the reshaped data.
 
 ```@docs
 long
@@ -55,12 +73,6 @@ as_matrix
 ```
 
 ```julia
-using StatsPlots
-
-# distribution of the final imbalance
-violin(long(calc_final_imb(sr))...; ylabel = "final imbalance", xrotation = 45)
-
-# balance-randomness trade-off as a heatmap
+groups, values = long(calc_final_imb(sr))
 labels, M = as_matrix(calc_brt(sr))
-heatmap(M; yticks = (1:length(labels), labels), xlabel = "allocation step")
 ```

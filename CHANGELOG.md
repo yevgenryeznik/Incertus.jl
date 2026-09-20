@@ -55,8 +55,10 @@ GitHub; the changes below are relative to that unreleased code.
 - **Plotting is provided by `RecipesBase` recipes.** The package no longer defines or
   exports `plot`, `heatmap` or `violin`. Those names belong to `Plots` and `StatsPlots`,
   and exporting its own meant `using Incertus, Plots` produced an export conflict that
-  broke every unqualified `plot` call. Use `plot(oc)` with your own `Plots`, plus `long`
-  and `as_matrix` for violin and heatmap series.
+  broke every unqualified `plot` call. Use `plot(oc)` with your own `Plots`. The two
+  series that need reshaped data are named functions, `imbalance_violin` and
+  `brt_heatmap`, supplied by a package extension that loads automatically when `Plots`
+  and `StatsPlots` are present; `long` and `as_matrix` expose the reshaped data directly.
 - **Operating characteristics return an `OperatingCharacteristic`** rather than a
   `DataFrame`, which is what makes the recipes possible without type piracy. Convert with
   `DataFrame(oc)` or index it directly. `DataFrame` is no longer re-exported.

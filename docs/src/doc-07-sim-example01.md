@@ -73,7 +73,7 @@ if !isdir("./figures01") # hide
     mkdir("./figures01") # hide
 end                      # hide
 # making a violin plot of final imbalances 
-violin(long(final_imb)...; ylabel = "final imbalance", xrotation = 45, size = (1200, 800))
+imbalance_violin(final_imb)
 savefig("./figures01/01-final-imb-violin-plot.png"); nothing #hide
 
 # making a plot of the expected absolute imbalances 
@@ -111,8 +111,7 @@ plot(fi, ylabel = "forcing index")
 savefig("./figures01/09-fi-plot.png"); nothing #hide
 
 # making a plot of forcing indeces vs. allocation step 
-labels, M = as_matrix(brt);
-heatmap(M; yticks = (1:length(labels), labels), xlabel = "allocation step", size = (1200, 800))
+brt_heatmap(brt)
 savefig("./figures01/10-brt-heatmap-plot.png"); nothing #hide
 
 ```

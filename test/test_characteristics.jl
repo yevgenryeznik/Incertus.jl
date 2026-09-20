@@ -94,3 +94,28 @@
         @test size(M) == (2, 100)
     end
 end
+
+@testset "plotting API" begin
+    sr = simulate([CRD(), PBD(2)], 12, 50; showprogress = false)
+    final_imb = calc_final_imb(sr)
+    brt = calc_brt(sr)
+
+    # The recipes are defined unconditionally; the two named plots live in the package
+    # extension and are stubs until Plots and StatsPlots are loaded.
+    @test isdefined(Incertus, :imbalance_violin)
+    @test isdefined(Incertus, :brt_heatmap)
+    @test_throws ErrorException imbalance_violin(final_imb)
+    @test_throws ErrorException brt_heatmap(brt)
+
+    # Incertus must not define or export the names that belong to Plots/StatsPlots.
+    for name in (:plot, :heatmap, :violin)
+        @test !(name in names(Incertus))
+    end
+
+    # The reshaping helpers the extension is built on.
+    labels, M = as_matrix(final_imb)
+    @test labels == ["CRD", "PBD(2)"]
+    @test size(M) == (2, 50)
+    groups, values = long(final_imb)
+    @test length(groups) == length(values) == 100
+end

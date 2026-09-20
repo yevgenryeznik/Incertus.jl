@@ -94,18 +94,19 @@ sr = simulate([MWUD(ρ, 10), DBCD(ρ, 2)], 60, 10_000)
 name clash with `Plots`:
 
 ```julia
-using Plots, Incertus
+using Plots, StatsPlots, Incertus
 
 plot(calc_fi(sr))                                # one series per procedure
 plot(eval_arp(sr)[1])                            # unconditional allocation probabilities
 
-# helpers for the series types that need reshaped data
-labels, M = as_matrix(calc_brt(sr))
-heatmap(M; yticks = (1:length(labels), labels), xlabel = "allocation step")
-
-using StatsPlots
-violin(long(calc_final_imb(sr))...; ylabel = "final imbalance")
+imbalance_violin(calc_final_imb(sr))             # distribution of the final imbalance
+brt_heatmap(calc_brt(sr))                        # trade-off across designs and steps
 ```
+
+`imbalance_violin` and `brt_heatmap` are provided by a package extension that loads
+automatically once `Plots` and `StatsPlots` are present, so neither is a dependency of
+`Incertus.jl`. `long` and `as_matrix` expose the reshaped data if you would rather build
+the series yourself.
 
 ## Randomization procedures
 

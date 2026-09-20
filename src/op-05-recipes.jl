@@ -69,6 +69,58 @@ function as_matrix(oc::OperatingCharacteristic)
     return labels, values
 end
 
+#####
+##### Named plots provided by the package extension
+#####
+#
+# `imbalance_violin` and `brt_heatmap` need data reshaped in a way a recipe cannot express
+# on its own, so they are real functions. Their methods live in `ext/IncertusPlotsExt.jl`,
+# which Julia loads automatically once `Plots` and `StatsPlots` are available; that keeps
+# the plotting stack out of this package's dependencies.
+
+function _plots_required(name::AbstractString)
+    error(
+        "`$name` needs the plotting extension. Run `using Plots, StatsPlots` first " *
+        "(they are weak dependencies, so `Incertus` does not install them for you).",
+    )
+end
+
+"""
+    imbalance_violin(oc::OperatingCharacteristic; kwargs...)
+
+Violin plot of a distribution-valued operating characteristic --- in practice the output of
+[`calc_final_imb`](@ref), whose rows are simulation runs rather than allocation steps.
+
+Requires `Plots` and `StatsPlots` to be loaded. Any keyword accepted by
+`StatsPlots.violin` is forwarded.
+
+```julia
+using Plots, StatsPlots, Incertus
+
+sr = simulate([CRD(), PBD(1), BSD(3)], 40, 10_000)
+imbalance_violin(calc_final_imb(sr))
+```
+"""
+imbalance_violin(args...; kwargs...) = _plots_required("imbalance_violin")
+
+"""
+    brt_heatmap(oc::OperatingCharacteristic; kwargs...)
+
+Heatmap of an operating characteristic across procedures and allocation steps --- in
+practice the output of [`calc_brt`](@ref), where the point is to compare the
+balance-randomness trade-off of many designs at a glance.
+
+Requires `Plots` to be loaded. Any keyword accepted by `Plots.heatmap` is forwarded.
+
+```julia
+using Plots, StatsPlots, Incertus
+
+sr = simulate([CRD(), PBD(1), BSD(3)], 40, 10_000)
+brt_heatmap(calc_brt(sr))
+```
+"""
+brt_heatmap(args...; kwargs...) = _plots_required("brt_heatmap")
+
 RecipesBase.@recipe function f(oc::OperatingCharacteristic)
     df = oc.data
     steps = 1:DataFrames.nrow(df)

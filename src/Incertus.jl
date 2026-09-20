@@ -75,6 +75,6 @@ export calc_brt, BRTReference, brt_reference
 export ARP, eval_arp, max_arp_deviation
 
 # Visualization helpers (plotting itself is provided by RecipesBase recipes)
-export long, as_matrix
+export long, as_matrix, imbalance_violin, brt_heatmap
 
 end # module Incertus
