@@ -33,6 +33,12 @@ including the irrational-valued proportions that arise from optimal design theor
 
 ```julia
 using Pkg
+Pkg.add("Incertus")
+```
+
+Before the package appears in the General registry, install it directly from GitHub:
+
+```julia
 Pkg.add(url = "https://github.com/yevgenryeznik/Incertus.jl")
 ```
 
