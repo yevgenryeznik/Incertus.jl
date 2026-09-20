@@ -29,8 +29,25 @@ struct SimulatedRandomization{R<:Randomization,S<:Real}
     prb::Array{Float64,3}
 end
 
+"""
+    nsubjects(sr::SimulatedRandomization) -> Int
+
+The number of subjects per simulation run.
+"""
 nsubjects(sr::SimulatedRandomization) = size(sr.trt, 1)
+
+"""
+    narms(sr::SimulatedRandomization) -> Int
+
+The number of treatment arms.
+"""
 narms(sr::SimulatedRandomization) = size(sr.trt, 2)
+
+"""
+    nsimulations(sr::SimulatedRandomization) -> Int
+
+The number of simulation runs.
+"""
 nsimulations(sr::SimulatedRandomization) = size(sr.trt, 3)
 
 function Base.show(io::IO, sr::SimulatedRandomization)

@@ -8,7 +8,10 @@ makedocs(
     authors = "Yevgen Ryeznik and Oleksandr Sverdlov",
     modules = [Incertus],
     checkdocs = :exports,
-    warnonly = false,
+    # Broken cross-references and failing doctests fail the build. `:missing_docs` is
+    # tolerated for now so that adding an export does not break CI before its page entry
+    # lands; tighten this to `warnonly = false` once the API has settled.
+    warnonly = [:missing_docs],
     format = Documenter.HTML(
         prettyurls = get(ENV, "CI", nothing) == "true",
         canonical = "https://yevgenryeznik.github.io/Incertus.jl/stable/",
