@@ -85,13 +85,28 @@ function Plots.plot(arps::AbstractVector{Incertus.ARP}; kwargs...)
     n = length(arps)
     ncols = ceil(Int, sqrt(n))
     nrows = ceil(Int, n / ncols)
-    panels = [Plots.plot(a) for a in arps]
+
+    # Every panel carries the same series, so only the first one needs a legend; repeating
+    # it wastes width and lets one panel's legend collide with the next panel's axis label.
+    panels = [
+        Plots.plot(
+            a;
+            legend = (i == 1 ? :outerright : false),
+            titlefontsize = 11,
+            legendfontsize = 8,
+            guidefontsize = 9,
+            tickfontsize = 8,
+        ) for (i, a) in enumerate(arps)
+    ]
+
     return Plots.plot(
         panels...;
         layout = (nrows, ncols),
-        size = (600 * ncols, 400 * nrows),
-        titlefontsize = 11,
-        legendfontsize = 8,
+        size = (620 * ncols, 460 * nrows),
+        left_margin = 8Plots.mm,
+        bottom_margin = 8Plots.mm,
+        top_margin = 4Plots.mm,
+        right_margin = 4Plots.mm,
         kwargs...,
     )
 end
