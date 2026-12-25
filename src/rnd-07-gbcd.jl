@@ -1,45 +1,43 @@
-"""A type of rectricted randomization, representing _**G**_eneralized _**B**_iased _**C**_oin _**D**_esign (_**GBCD**_).
-
-`GBCD(γ)` command initializes _generalized biased coin design_ with a parameter equal to `γ`, 
-targeting `1:1` allocation.
-
-An output of the command is an isntance of GBCD."""
-struct GBCD <: RestrictedRandomization 
-    target::Vector{Int64}
-    parameter::Number
-
-    function GBCD(target::Vector{Int64}, parameter::Number)
-        # getting number of treatments
-        ntrt = length(target)
-        
-        @assert parameter >= 0 "The procedures parameter, `γ`, must be non-negative";
-        @assert ntrt == 2 "The procedure isn't implemented for multi-arm trials";
-        @assert allequal(target) "The procedure isn't implemented for unequal allocation";
-
-        return new(target, parameter)
-    end
-end
-GBCD(parameter::Number) = GBCD([1, 1], parameter)
-
-
-"""Function calculates allocation probabilities for GBCD, given treatment numbers.
-# Call
-- `allocation_prb(rnd, N)`
-
-# Arguments
-- `rnd::GBCD`: an object, representing Generalized Biased Coin Design.
-- `N::Vector{Int64}`: a vector of current treatment numbers.
 """
-function allocation_prb(rnd::GBCD, N::Vector{Int64})
-    # getting a parameter value of the randomization procedure
+    GBCD(γ)
+
+Generalized Biased Coin Design (**GBCD**), Smith (1984).
+
+`GBCD(γ)` initializes the generalized biased coin design with parameter `γ ≥ 0`, targeting
+`1:1` allocation. Larger `γ` yields a more balanced, less random procedure; `γ = 0`
+reduces to complete randomization.
+
+# Examples
+```jldoctest
+julia> GBCD(2)
+GBCD(2): restricted randomization procedure, targeting 1:1 allocation in 2-arm trial.
+```
+"""
+struct GBCD{T<:Real} <: RestrictedRandomization
+    target::Vector{Int}
+    parameter::T
+
+    GBCD{T}(target::Vector{Int}, parameter::T) where {T<:Real} = new{T}(target, parameter)
+end
+
+function GBCD(target::AbstractVector{<:Real}, parameter::Real)
+    _check_target(target, "GBCD"; two_arm = true, equal = true, integer = true)
+    if parameter < 0
+        _argerr("GBCD: the parameter `γ` must be non-negative; got $parameter.")
+    end
+    w = simplify(target)
+    return GBCD{typeof(parameter)}(w, parameter)
+end
+GBCD(parameter::Real) = GBCD([1, 1], parameter)
+
+"""
+    allocation_prb(rnd::GBCD, N)
+
+Allocation probabilities for GBCD, given the vector `N` of current treatment numbers.
+"""
+function allocation_prb(rnd::GBCD, N::AbstractVector{<:Integer})
     γ = rnd.parameter
-
-    # indicating a current allocation step (current subject's ID)
     j = sum(N) + 1
-
-    # probabilities of treatments' assignments
-    P = j == 1 ? 0.5 : N[2]^γ/(N[1]^γ + N[2]^γ) 
-    prb = [P, 1-P]
-
-    return prb
+    P = j == 1 ? 0.5 : N[2]^γ / (N[1]^γ + N[2]^γ)
+    return [P, 1 - P]
 end

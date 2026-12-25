@@ -25,11 +25,7 @@ The following measures of imbalance are available in the package.
 ``D(n)`` -- final _imbalance_/_distance (between the observed and targeted sample sizes)_ after all treatment assignments made.
 
 ```@docs
-calc_final_imb(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_final_imb(sr::Vector{SimulatedRandomization})
+calc_final_imb
 ```
 
 ### Expected absolute imbalance
@@ -37,11 +33,7 @@ calc_final_imb(sr::Vector{SimulatedRandomization})
 ``\mathbf{E}\left[|D(j)|\right]`` -- expected _absolute imbalance_/_distance (between the observed and targeted sample sizes)_ at the ``j^\text{th}`` allocation step.
 
 ```@docs
-calc_expected_abs_imb(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_expected_abs_imb(sr::Vector{SimulatedRandomization})
+calc_expected_abs_imb
 ```
 
 ### Variance of imbalance
@@ -49,11 +41,7 @@ calc_expected_abs_imb(sr::Vector{SimulatedRandomization})
 ``\mathbf{E}\left[|D(j)|^2\right]=\mathbf{var}\left[N_E(j)-N_C(j)\right]`` or ``=\sum_{k=1}^K\mathbf{var}\left[N_k(j)\right]`` -- _variance of imbalance_/_total variance of the treatment sample sizes_ at the ``j^\text{th}`` allocation step.
 
 ```@docs
-calc_variance_of_imb(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_variance_of_imb(sr::Vector{SimulatedRandomization})
+calc_variance_of_imb
 ```
 
 ### Expected maximum imbalance over first allocation steps
@@ -61,11 +49,7 @@ calc_variance_of_imb(sr::Vector{SimulatedRandomization})
 ``\mathbf{E}\left[\max\limits_{1\leq m \leq j}|D(m)|\right]`` -- expected maximum _imbalance_/_distance (between the observed and the targeted treatment sample sizes)_ over the first ``j`` allocation steps.
 
 ```@docs
-calc_expected_max_abs_imb(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_expected_max_abs_imb(sr::Vector{SimulatedRandomization})
+calc_expected_max_abs_imb
 ```
 
 ### A cumulative average loss over the first allocation steps
@@ -73,11 +57,7 @@ calc_expected_max_abs_imb(sr::Vector{SimulatedRandomization})
 ``Imb(j) = \frac{1}{j}\sum\limits_{m=1}^j\frac{\mathbf{E}\left[|D(m)|^2\right]}{m}`` -- a cumulative average loss at the ``j^\text{th}`` allocation step.
 
 ```@docs
-calc_cummean_loss(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_cummean_loss(sr::Vector{SimulatedRandomization})
+calc_cummean_loss
 ```
 
 ## Measures of randomness
@@ -144,11 +124,7 @@ EPCG_{max}(j) &= \frac{1}{j}\sum\limits_{m=1}^j\mathbf{E}\left[\widetilde{G}_m =
 ``\widetilde{G}_m`` (or ``\widetilde{\mathbf{G}}_m``) is a random variable taking values based on the investigator's guess; if ``\widetilde{G}_m = \delta_m`` (``\widetilde{\mathbf{G}}_m = \boldsymbol{\delta_m}``), the guess is correct at the ``m^\text{th}`` allocation step.
 
 ```@docs
-calc_cummean_epcg(sr::SimulatedRandomization, gs::String)
-```
-
-```@docs
-calc_cummean_epcg(sr::Vector{SimulatedRandomization}, gs::String)
+calc_cummean_epcg
 ```
 
 ### Cumulative average of expected proportions of deterministic assignments over first allocation steps
@@ -170,11 +146,7 @@ PD(j) &= \frac{1}{j}\sum\limits_{m=1}^j\Pr(\mathbf{P}(m)\in\{\mathbf{e}_1, \math
 ```
 
 ```@docs
-calc_cummean_pda(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_cummean_pda(sr::Vector{SimulatedRandomization})
+calc_cummean_pda
 ```
 
 ### Forcing index
@@ -198,11 +170,7 @@ FI(j) = \frac{1}{j}\sum\limits_{m=1}^j\mathbf{E}\left[\sqrt{\sum\limits_{k=1}^K\
 Note that ``FI(j) = 0, \forall j`` for CRD. 
 
 ```@docs
-calc_fi(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_fi(sr::Vector{SimulatedRandomization})
+calc_fi
 ```
 
 
@@ -213,11 +181,7 @@ calc_fi(sr::Vector{SimulatedRandomization})
 The following functions are available to deal with the characteristic.
 
 ```@docs
-calc_brt(sr::SimulatedRandomization)
-```
-
-```@docs
-calc_brt(sr::Vector{SimulatedRandomization})
+calc_brt
 ```
 
 ## Allocation ratio preserving property
@@ -238,9 +202,21 @@ ARP
 ```
 
 ```@docs
-eval_arp(sr::SimulatedRandomization)
+eval_arp
+```
+
+## Balance-randomness trade-off benchmarks
+
+```@docs
+BRTReference
 ```
 
 ```@docs
-eval_arp(sr::Vector{SimulatedRandomization})
+brt_reference
+```
+
+## Summarising a departure from the ARP property
+
+```@docs
+max_arp_deviation
 ```

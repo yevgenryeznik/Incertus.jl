@@ -1,52 +1,47 @@
-"""A type of rectricted randomization, representing _**P**_ermuted _**B**_lock _**D**_esign (_**PBD**_).
-
-`PBD(λ)` command initializes a _permuted block design_ with a _block size_ 
-equal to `2λ`, targeting `1:1` allocation.
-
-`PBD(w, λ)` command initializes a _permuted block design_  with a parameter `λ`, 
-targeting allocation specified by `w`; block size equals to `λ*sum(w)`.
-
-An output of both commands is an instance of `PBD`.
 """
-struct PBD <: RestrictedRandomization 
-    target::Vector{Int64}
-    parameter::Int64
+    PBD(λ)
+    PBD(w, λ)
 
-    function PBD(target::Vector{Int64}, parameter::Int64) 
-        @assert eltype(target) == Int64 "The procedure isn't implemented for non-integer target allocation";
+Permuted Block Design (**PBD**).
 
-        return new(simplify(target), parameter)
-    end
+`PBD(λ)` initializes a permuted block design with block size `2λ` targeting `1:1`
+allocation. `PBD(w, λ)` targets the allocation ratio `w` with block size `λ*sum(w)`, i.e.
+`λ` is the number of minimal balanced sets per block.
+
+# Examples
+```jldoctest
+julia> PBD(2)
+PBD(2): restricted randomization procedure, targeting 1:1 allocation in 2-arm trial.
+```
+"""
+struct PBD{T<:Integer} <: RestrictedRandomization
+    target::Vector{T}
+    parameter::Int
+
+    PBD{T}(target::Vector{T}, parameter::Int) where {T<:Integer} = new{T}(target, parameter)
 end
-PBD(parameter::Int64) = PBD([1, 1], parameter)
 
+function PBD(target::AbstractVector{<:Real}, parameter::Integer)
+    _check_target(target, "PBD"; integer = true)
+    _check_positive(parameter, "λ", "PBD")
+    w = simplify(target)
+    return PBD{eltype(w)}(w, Int(parameter))
+end
+PBD(parameter::Integer) = PBD([1, 1], parameter)
 
-"""Function calculates allocation probabilities for PBD, given treatment numbers.
-# Call
-- allocation_prb(rnd, N)
-
-# Arguments
-- `rnd::PBD`: an object, representing Permuted Block Design.
-- `N::Vector{Int64}`: a vector of current treatment numbers.
 """
-function allocation_prb(rnd::PBD, N::Vector{Int64})
-    # target allocation
-    w = rnd.target
+    allocation_prb(rnd::PBD, N)
 
-    # parameter of the randomization procedure
+Allocation probabilities for PBD, given the vector `N` of current treatment numbers.
+"""
+function allocation_prb(rnd::PBD, N::AbstractVector{<:Integer})
+    w = rnd.target
     λ = rnd.parameter
 
-    # a block size
-    bs = λ*sum(w)
+    bs = λ * sum(w)          # block size
+    j = sum(N) + 1           # current allocation step
+    k = fld(j - 1, bs)       # number of complete blocks among previous assignments
 
-    # indicating a current allocation step (current subject's ID)
-    j = sum(N) + 1
-
-    # number of complete blocks among the previous assignments
-    k = floor((j-1)/bs)
-
-    # probabilities of treatments' assignments
-    prb = [(λ*w[i]*(1 + k) - N[i])/(bs*(1 + k) - (j-1)) for i in eachindex(w)]
-
-    return prb
+    denom = bs * (1 + k) - (j - 1)
+    return [(λ * w[i] * (1 + k) - N[i]) / denom for i in eachindex(w)]
 end

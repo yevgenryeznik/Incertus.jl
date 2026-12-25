@@ -20,7 +20,7 @@ We set sample size ``n=40`` and perform ``10,000`` simulations.
 ## Simulation run
 
 ```@example
-using Plots: savefig; nothing #hide
+using Plots, StatsPlots; nothing #hide
 using Incertus
 
 # sample size
@@ -36,7 +36,7 @@ w = [4, 3, 2, 1];
 rnd = [CRD(w), PBD(w, 1), BUD(w, 2), RAND(w, nsbj), TMD(w, nsbj), DLUD(w, 2), MWUD(w, 2)];
 
 # simulation run
-sr = simulate(rnd, nsbj, nsim);
+sr = simulate(rnd, nsbj, nsim; showprogress = false);
 
 # ========== Calculating operational characteristics ==========
 # calculating final imbalance, given simulations' output (`sr`) 
@@ -79,7 +79,7 @@ if !isdir("./figures02") # hide
     mkdir("./figures02") # hide
 end                      # hide
 # making a violin plot of final imbalances 
-violin(final_imb)
+imbalance_violin(final_imb)
 savefig("./figures02/01-final-imb-violin-plot.png"); nothing #hide
 
 # making a plot of the expected absolute imbalances 
@@ -117,11 +117,11 @@ plot(fi, ylabel = "forcing index")
 savefig("./figures02/09-fi-plot.png"); nothing #hide
 
 # making a plot of forcing indeces vs. allocation step 
-heatmap(brt)
+brt_heatmap(brt)
 savefig("./figures02/10-brt-heatmap-plot.png"); nothing #hide
 
 # making a plot to demonstrate ARP property
-plot(arp)
+plot([plot(a) for a in arp]...; layout = (4, 2), size = (1600, 1600))
 savefig("./figures02/11-arp-plot.png"); nothing #hide
 
 nothing

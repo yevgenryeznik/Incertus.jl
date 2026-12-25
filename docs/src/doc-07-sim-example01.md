@@ -19,7 +19,7 @@ We set sample size ``n=40`` and perform ``10,000`` simulations.
 ## Simulation run
 
 ```@example
-using Plots: savefig; nothing #hide
+using Plots, StatsPlots; nothing #hide
 using Incertus
 
 # sample size
@@ -32,7 +32,7 @@ nsim = 10000;
 rnd = [CRD(), PBD(1), RAND(nsbj), TBD(nsbj), BSD(3), EBCD(2//3), ABCD(2)];
 
 # simulation run
-sr = simulate(rnd, nsbj, nsim);
+sr = simulate(rnd, nsbj, nsim; showprogress = false);
 
 # ========== Calculating operational characteristics ==========
 # calculating final imbalance, given simulations' output (`sr`) 
@@ -73,7 +73,7 @@ if !isdir("./figures01") # hide
     mkdir("./figures01") # hide
 end                      # hide
 # making a violin plot of final imbalances 
-violin(final_imb)
+imbalance_violin(final_imb)
 savefig("./figures01/01-final-imb-violin-plot.png"); nothing #hide
 
 # making a plot of the expected absolute imbalances 
@@ -111,7 +111,7 @@ plot(fi, ylabel = "forcing index")
 savefig("./figures01/09-fi-plot.png"); nothing #hide
 
 # making a plot of forcing indeces vs. allocation step 
-heatmap(brt)
+brt_heatmap(brt)
 savefig("./figures01/10-brt-heatmap-plot.png"); nothing #hide
 
 ```
