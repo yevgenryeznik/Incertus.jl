@@ -160,11 +160,14 @@ also support multi-arm trials and unequal allocation.
 | `MWUD` | Mass Weighted Urn Design | Zhao (2015) | any, incl. irrational |
 | `DBCD` | Doubly-Adaptive Biased Coin Design | Hu & Zhang (2004) | any, incl. irrational |
 | `MaxEnt` | Maximum Entropy Constrained Balance Randomization | Klotz (1978); Ryeznik & Sverdlov (2018) | any, incl. irrational |
-| `EWIR1` | Exponentially Weighted Imbalance Randomization, variant 1 | Ryeznik (2024) | any integer ratio |
-| `EWIR2` | Exponentially Weighted Imbalance Randomization, variant 2 | Ryeznik (2024) | any, incl. irrational |
+| `EWIR1` | Exponentially Weighted Imbalance Randomization, variant 1 | new in `Incertus.jl` | any integer ratio |
+| `EWIR2` | Exponentially Weighted Imbalance Randomization, variant 2 | new in `Incertus.jl` | any, incl. irrational |
 
 *MTI* denotes a design enforcing a **M**aximum **T**olerated **I**mbalance: a hard bound on
 how far the running allocation may deviate from the target at any point.
+
+`EWIR1` and `EWIR2` are introduced by this package and are not covered by the preprint
+above; the other procedures are those of arXiv:2407.14248.
 
 ## Operating characteristics
 

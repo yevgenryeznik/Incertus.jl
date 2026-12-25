@@ -85,7 +85,8 @@ GitHub; the changes below are relative to that unreleased code.
 ### Added
 
 - **Two randomization procedures, `EWIR1` and `EWIR2`** (exponentially weighted imbalance
-  randomization), which weight the treatments by an exponential penalty
+  randomization), introduced by this package rather than carried over from the preprint.
+  They weight the treatments by an exponential penalty
   `exp(-λ·Dₖ)` on the current deviation `Dₖ = Nₖ(j-1) - (j-1)ρₖ`. `EWIR1` weights the
   numbers of subjects still to be allocated and therefore attains the target allocation
   exactly at `n`; `EWIR2` weights the target proportions and needs no sample size. At

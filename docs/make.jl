@@ -8,7 +8,7 @@ makedocs(
     authors = "Yevgen Ryeznik and Oleksandr Sverdlov",
     modules = [Incertus],
     checkdocs = :exports,
-    # Strict: any Documenter warning fails the build. All 47 exported symbols appear in
+    # Strict: any Documenter warning fails the build. All 49 exported symbols appear in
     # a `@docs` block, and the local build is warning-free, so this holds today; if you
     # add an export, add its documentation entry in the same commit.
     warnonly = false,
