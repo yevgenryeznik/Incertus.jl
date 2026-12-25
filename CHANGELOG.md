@@ -84,6 +84,14 @@ GitHub; the changes below are relative to that unreleased code.
 
 ### Added
 
+- **Two randomization procedures, `EWIR1` and `EWIR2`** (exponentially weighted imbalance
+  randomization), which weight the treatments by an exponential penalty
+  `exp(-λ·Dₖ)` on the current deviation `Dₖ = Nₖ(j-1) - (j-1)ρₖ`. `EWIR1` weights the
+  numbers of subjects still to be allocated and therefore attains the target allocation
+  exactly at `n`; `EWIR2` weights the target proportions and needs no sample size. At
+  `λ = 0` they reduce exactly to `RAND` and `CRD` respectively, which the tests assert.
+  The exponents are shifted before exponentiating, so no choice of `λ` or trial size can
+  overflow.
 - `assignments(sr; run)` returns a randomization sequence as arm indices, instead of
   requiring the caller to decode the one-hot array by hand.
 - `nsubjects`, `narms`, `nsimulations` accessors.

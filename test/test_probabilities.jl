@@ -153,3 +153,81 @@ end
         end
     end
 end
+
+# Cross-checks of the exponentially weighted imbalance designs against equations (3) and
+# (4) of the simulation reports, recomputed here directly from the printed formulas.
+
+@testset "EWIR1 and EWIR2 match the published formulas" begin
+    @testset "equation (3): EWIR1" begin
+        for w in ([1, 1], [1, 2, 3], [1, 2, 3, 4]), λ in (0, 0.1, 1, 2, 5)
+            n = 10 * sum(w)
+            rnd = EWIR1(w, λ, n)
+            ρ = w ./ sum(w)
+            for N in ([zeros(Int, length(w))...], [2 .* w...], [w...])
+                j = sum(N) + 1
+                D = N .- (j - 1) .* ρ
+                Nrem = n .* ρ .- N
+                num = Nrem .* exp.(-λ .* D)
+                @test allocation_prb(rnd, N) ≈ num ./ sum(num)
+            end
+        end
+    end
+
+    @testset "equation (4): EWIR2" begin
+        for w in ([1, 1], [1, 2, 3], [1, 2, 3, 4]), λ in (0, 0.1, 1, 2, 5)
+            rnd = EWIR2(w, λ)
+            ρ = w ./ sum(w)
+            for N in ([zeros(Int, length(w))...], [2 .* w...], [w...])
+                j = sum(N) + 1
+                D = N .- (j - 1) .* ρ
+                num = ρ .* exp.(-λ .* D)
+                @test allocation_prb(rnd, N) ≈ num ./ sum(num)
+            end
+        end
+    end
+
+    @testset "λ = 0 reduces to a known design" begin
+        # With λ = 0 the exponential weight disappears: EWIR1 becomes the random
+        # allocation rule and EWIR2 becomes complete randomization.
+        for w in ([1, 1], [1, 2, 3], [1, 2, 3, 4])
+            n = 10 * sum(w)
+            for N in ([zeros(Int, length(w))...], [2 .* w...], [3 .* w...])
+                @test allocation_prb(EWIR1(w, 0, n), N) ≈ allocation_prb(RAND(w, n), N)
+                @test allocation_prb(EWIR2(w, 0), N) ≈ w ./ sum(w)
+            end
+        end
+    end
+
+    @testset "large λ stays finite" begin
+        # A direct exp(-λ*D) overflows once λ and the trial size grow; the implementation
+        # shifts the exponents first, so the probabilities remain a valid vector.
+        w = [1, 2, 3, 4]
+        n = 200
+        for λ in (20, 100, 1_000)
+            for N in ([0, 0, 0, 0], [40, 10, 10, 10], [1, 20, 30, 40])
+                for rnd in (EWIR1(w, λ, n), EWIR2(w, λ))
+                    p = allocation_prb(rnd, N)
+                    @test all(isfinite, p)
+                    @test all(x -> -1e-12 <= x <= 1 + 1e-12, p)
+                    @test sum(p) ≈ 1
+                end
+            end
+        end
+    end
+
+    @testset "larger λ gives tighter balance" begin
+        for w in ([1, 1], [1, 2, 3, 4])
+            n = 10 * sum(w)
+            losses1 = Float64[]
+            losses2 = Float64[]
+            for λ in (0, 0.5, 2, 10)
+                push!(losses1, calc_cummean_loss(
+                    simulate(EWIR1(w, λ, n), n, 400; showprogress = false))[end])
+                push!(losses2, calc_cummean_loss(
+                    simulate(EWIR2(w, λ), n, 400; showprogress = false))[end])
+            end
+            @test issorted(losses1; rev = true)
+            @test issorted(losses2; rev = true)
+        end
+    end
+end

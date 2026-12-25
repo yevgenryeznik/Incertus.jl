@@ -118,3 +118,29 @@ end
     end
     @test_throws ArgumentError assignments(sr; run = 99)
 end
+
+@testset "EWIR1 attains the target allocation exactly at n" begin
+    # EWIR1 weights the numbers of subjects still to be allocated, so an arm that has
+    # reached its target sample size is never assigned again.
+    for w in ([1, 1], [1, 2], [1, 2, 3, 4]), λ in (0, 1, 5)
+        n = 6 * sum(w)
+        sr = simulate(EWIR1(w, λ, n), n, 100; showprogress = false)
+        expected = (n ÷ sum(w)) .* w
+        for s in axes(sr.trt, 3)
+            N = cumulative_numbers(sr, s)
+            @test N[end, :] == expected
+            @test all(N[j, k] <= expected[k] for j in axes(N, 1), k in axes(N, 2))
+        end
+    end
+end
+
+@testset "EWIR2 is allocation ratio preserving only at λ = 0" begin
+    w = [1, 2, 3]
+    ρ = w ./ sum(w)
+    # At λ = 0 the design is complete randomization, so it is ARP exactly.
+    sr = simulate(EWIR2(w, 0), 24, 2_000; showprogress = false)
+    @test max_arp_deviation(eval_arp(sr)) ≈ 0 atol = 1e-12
+    # With λ > 0 the probabilities respond to the realized imbalance, so they depart.
+    sr = simulate(EWIR2(w, 2), 24, 2_000; showprogress = false)
+    @test max_arp_deviation(eval_arp(sr)) > 0
+end

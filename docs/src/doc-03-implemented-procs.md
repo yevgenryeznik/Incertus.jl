@@ -468,6 +468,59 @@ allocation_prb(::BSD, ::Vector{Int64})
 allocation_prb(::BCDWIT, ::Vector{Int64})
 ```
 
+
+## Exponentially Weighted Imbalance Randomization (EWIR1, EWIR2)
+
+Both designs weight the treatments by an exponential penalty on the current imbalance. At the ``j^\text{th}`` allocation step, given treatment numbers ``N_k(j-1)``, let
+
+```math
+D_k = N_k(j-1) - (j-1)\rho_k, \: k = 1, \ldots, K,
+```
+
+be the deviation of the achieved sample size from the target one, and let
+
+```math
+N_k^\text{rem} = n\rho_k - N_k(j-1), \: k = 1, \ldots, K,
+```
+
+be the number of subjects still to be allocated to the ``k^\text{th}`` treatment. The two designs differ in what the exponential weight multiplies:
+
+```math
+\text{EWIR1}: \: P_k(j) = \frac{N_k^\text{rem}e^{-\lambda D_k}}{\sum_{i=1}^{K}{N_i^\text{rem}e^{-\lambda D_i}}}, \: k = 1, \ldots, K,
+```
+
+```math
+\text{EWIR2}: \: P_k(j) = \frac{\rho_k e^{-\lambda D_k}}{\sum_{i=1}^{K}{\rho_i e^{-\lambda D_i}}}, \: k = 1, \ldots, K,
+```
+
+where ``\lambda \geq 0`` is a parameter of the procedure. Larger ``\lambda`` forces balance more strongly and makes the design less random; ``\lambda = 0`` removes the weighting entirely, which reduces `EWIR1` to the _random allocation rule_ (`RAND`) and `EWIR2` to _complete randomization_ (`CRD`).
+
+`EWIR1` refers to the total sample size through ``N_k^\text{rem}``, so it is initialized with ``n`` and requires every ``n\rho_k`` to be a whole number; an arm that reaches its quota is never assigned again, so the target allocation is attained exactly at ``n``. `EWIR2` does not refer to ``n`` at all and can target any fixed, possibly irrational, allocation proportions.
+
+```@docs
+EWIR1
+```
+
+```@repl
+using Incertus
+ewir1 = EWIR1(2, 50)         # EWIR1, targeting 1:1 allocation (λ=2), in a trial with 50 subjects
+
+w = [1, 2, 3, 4]
+ewir1 = EWIR1(w, 2, 50)      # EWIR1, targeting 1:2:3:4 allocation (λ=2), in a trial with 50 subjects
+```
+
+```@docs
+EWIR2
+```
+
+```@repl
+using Incertus
+ewir2 = EWIR2(2)             # EWIR2, targeting 1:1 allocation (λ=2)
+
+w = [1, 2, 3, 4]
+ewir2 = EWIR2(w, 2)          # EWIR2, targeting 1:2:3:4 allocation (λ=2)
+```
+
 ```@docs
 allocation_prb(::BUD, ::Vector{Int64})
 ```
@@ -490,4 +543,12 @@ allocation_prb(::DBCD, ::Vector{Int64})
 
 ```@docs
 allocation_prb(::MaxEnt, ::Vector{Int64})
+```
+
+```@docs
+allocation_prb(::EWIR1, ::Vector{Int64})
+```
+
+```@docs
+allocation_prb(::EWIR2, ::Vector{Int64})
 ```

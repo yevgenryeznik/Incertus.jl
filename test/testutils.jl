@@ -21,6 +21,8 @@ two_arm_equal_procedures() = [
     (MaxEnt(0.5), 24),
     (DLUD(2), 24),
     (TMD(24), 24),
+    (EWIR1(2, 24), 24),
+    (EWIR2(2), 24),
 ]
 
 multi_arm_procedures() = [
@@ -34,6 +36,8 @@ multi_arm_procedures() = [
     (MaxEnt([1, 2, 3], 1), 24),
     (DLUD([1, 2, 3], 2), 24),
     (TMD([1, 2, 3], 24), 24),
+    (EWIR1([1, 2, 3], 2, 24), 24),
+    (EWIR2([1, 2, 3], 2), 24),
 ]
 
 irrational_target() = [0.4070, 0.3360, 0.2570]
@@ -43,6 +47,7 @@ irrational_procedures() = [
     (MWUD(irrational_target(), 4), 24),
     (DBCD(irrational_target(), 2), 24),
     (MaxEnt(irrational_target(), 0.5), 24),
+    (EWIR2(irrational_target(), 2), 24),
 ]
 
 all_procedures() =

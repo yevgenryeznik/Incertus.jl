@@ -43,6 +43,8 @@ include("rnd-14-dbcd.jl")
 include("rnd-15-maxent.jl")
 include("rnd-16-dlud.jl")
 include("rnd-17-tmd.jl")
+include("rnd-18-ewir1.jl")
+include("rnd-19-ewir2.jl")
 
 # Simulation engine
 include("simulation.jl")
@@ -60,7 +62,7 @@ export Randomization, CompleteRandomization, RestrictedRandomization
 
 # Randomization procedures
 export CRD, PBD, RAND, TBD, EBCD, ABCD, GBCD, BSD, BCDWIT
-export BUD, EUD, BBCD, MWUD, DBCD, MaxEnt, DLUD, TMD
+export BUD, EUD, BBCD, MWUD, DBCD, MaxEnt, DLUD, TMD, EWIR1, EWIR2
 
 # Simulation
 export SimulatedRandomization, simulate, allocation_prb, label
