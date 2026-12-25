@@ -232,8 +232,8 @@ julia_eval('assignments(sr)')
 
 | Name | Affiliation |
 |------|-------------|
-| [Yevgen Ryeznik](https://github.com/yevgenryeznik) | Department of Pharmacy, Uppsala University |
-| Oleksandr Sverdlov | Early Development Analytics, Novartis Pharmaceuticals |
+| [Yevgen Ryeznik](https://github.com/yevgenryeznik) | Department of Mathematics, Uppsala University |
+| Oleksandr Sverdlov | Quantitative Sciences, Alnylam Pharmaceuticals |
 
 ## License
 
