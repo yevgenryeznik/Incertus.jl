@@ -30,9 +30,13 @@ jobs:
         arch:
           - x64
         include:
+          # macOS arm64 runners are capacity-constrained on hosted CI and jobs targeting
+          # them are frequently dropped before they start, which reddens the badge without
+          # telling us anything about the package. The Intel runner has capacity and gives
+          # real macOS coverage; arm64 is covered by the maintainer's own machine.
           - version: '1'
-            os: macOS-latest
-            arch: aarch64
+            os: macos-13
+            arch: x64
           - version: '1'
             os: windows-latest
             arch: x64
