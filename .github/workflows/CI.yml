@@ -30,13 +30,16 @@ jobs:
         arch:
           - x64
         include:
-          # macOS is not here: hosted macOS runners, both arm64 and Intel, repeatedly
-          # failed to pick the job up at all over several days, so it never produced a
-          # result and only reddened this workflow's badge. It lives in CI-macos.yml,
-          # which has its own badge and gates nothing.
           - version: '1'
             os: windows-latest
             arch: x64
+          # macOS is arm64 only. The Intel (macos-13) fleet is being wound down and its
+          # jobs repeatedly went unacquired for hours; arm64 picks them up in about a
+          # minute. The package is pure Julia with no binary dependencies, so the lost
+          # Intel coverage costs nothing in practice.
+          - version: '1'
+            os: macos-latest
+            arch: aarch64
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
