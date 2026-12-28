@@ -36,11 +36,14 @@ using Pkg
 Pkg.add("Incertus")
 ```
 
-Before the package appears in the General registry, install it directly from GitHub:
+For the development version, which tracks `main` and may be ahead of the latest release:
 
 ```julia
 Pkg.add(url = "https://github.com/yevgenryeznik/Incertus.jl")
 ```
+
+Its documentation is published separately, at
+[yevgenryeznik.github.io/Incertus.jl/dev/](https://yevgenryeznik.github.io/Incertus.jl/dev/).
 
 `Incertus.jl` depends only on `DataFrames`, `ProgressMeter` and `RecipesBase` beyond the
 standard library, so it loads quickly. Plotting is provided through plot recipes: load
